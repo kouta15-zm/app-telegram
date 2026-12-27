@@ -1,67 +1,96 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Videos por libro y tema</title>
+<title>Videos por libro y categoría</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--f:#f6f7f9;--t:#1c2330;--c:#e3e6ec;--v:#2f5d9e;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--f:#161b24;--t:#eef1f6;--c:#262e3b;--v:#4d83cc}}
-body{margin:0;padding:16px;background:var(--f);color:var(--t);font:16px system-ui,sans-serif}
-h1{font-size:1.3rem}h2{font-size:1rem}
-.g{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+:root{--f:#0f1420;--s:#1a2233;--l:#2a344a;--t:#edf1f8;--m:#98a3b8;--v:#4f7fe0;--a:#8fb4ff;color-scheme:dark}
+:root.claro{--f:#f4f6fa;--s:#fff;--l:#dde2ec;--t:#172033;--m:#5d687d;--v:#2f62c8;--a:#1f55c0;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:640px;padding:14px 16px 32px;background:var(--f);color:var(--t);font:16px/1.4 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;min-height:40px}
+h1{font:700 1.55rem Georgia,serif;margin:14px 0}
+h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--m);margin:22px 0 8px}
+button,input{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:12px}
+button{padding:11px 6px;cursor:pointer}button:active{transform:scale(.97)}
+header button{padding:6px 14px;margin-left:auto;border-radius:99px}header #b{margin:0}[hidden]{display:none}
+input{width:100%;padding:13px;margin-bottom:12px}
+.g{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));font-size:.9rem}
 .cap{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
-.menu{grid-template-columns:1fr}.menu button{padding:22px;font-size:1.1rem}
-button{font:inherit;padding:12px 4px;border:0;border-radius:6px;background:var(--c);color:var(--t)}
-.si{background:var(--v);color:#fff}
-article{border-left:4px solid var(--v);padding:4px 12px;margin:14px 0}
-video{width:100%;border-radius:6px}a{color:var(--v)}
-body{max-width:640px;margin:auto;line-height:1.4}
-h1{letter-spacing:-.01em;margin:12px 0 16px}h2{margin:22px 0 8px;opacity:.7;font-weight:600}
-button{cursor:pointer;border-radius:10px}
-article{border:0;border-bottom:1px solid var(--c);padding:6px 0}article p{margin:4px 0;opacity:.7;font-size:.9rem}
-.t{color:#2f7de1;font-weight:600;font-size:1.05rem}
-.capa{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;z-index:9}
-.capa button{position:absolute;top:12px;right:12px;padding:10px 14px;background:#333;color:#fff;z-index:1}
-.capa video{width:100%;max-height:100%;border-radius:0}.capa a{color:#8ab8ff;text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:6px 12px}
-input{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-bottom:12px;border-radius:10px;border:1px solid var(--c);background:var(--f);color:var(--t)}
+.menu{grid-template-columns:1fr;font-size:1rem}.menu button{text-align:left;padding:20px 18px;font:600 1.1rem Georgia,serif;border-left:5px solid var(--v)}
+.si{background:var(--v);border-color:var(--v);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{padding:5px 14px;border-radius:99px;font-size:.85rem}
+.lista a,.lista span{display:block;padding:11px 14px;margin-top:6px;background:var(--s);border:1px solid var(--l);border-radius:12px;text-decoration:none;color:var(--a);font-weight:600}
+.lista small{font-weight:400;color:var(--m)}
+.capa{position:fixed;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
+.capa video{width:100%;height:100%;object-fit:contain}
+.barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.barra button{background:#000a;color:#fff;padding:7px 14px}
+.capa>a{position:absolute;bottom:40px;color:#8fb4ff}
+@media(orientation:portrait){
+.girado video{position:absolute;width:100vh;height:100vw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
 </style></head><body>
-<button id="b" hidden>Volver</button>
+<header><button id="b" hidden>‹ Volver</button><button id="tema"></button></header>
 <h1 id="h">Cargando…</h1>
-<div id="m"></div><div id="l"></div>
+<div id="m"></div><div id="l" class="lista"></div>
 <script>
-let D;
+let D,filtro="";
 const $=id=>document.getElementById(id);
-window.Telegram?.WebApp?.expand();
+const tg=window.Telegram?.WebApp;
+tg?.expand();
+function pintar(claro){
+  document.documentElement.classList.toggle("claro",claro);
+  $("tema").textContent=claro?"🌙 Oscuro":"☀️ Claro";
+  try{tg?.setHeaderColor(claro?"#f4f6fa":"#0f1420");tg?.setBackgroundColor(claro?"#f4f6fa":"#0f1420");}catch{}
+  try{localStorage.setItem("claro",claro?"1":"");}catch{}
+}
+let guardado=false;try{guardado=localStorage.getItem("claro")==="1";}catch{}
+pintar(guardado);
+$("tema").onclick=()=>pintar(!document.documentElement.classList.contains("claro"));
 function el(tag,texto,padre){const e=document.createElement(tag);e.textContent=texto;padre.append(e);return e;}
-function pantalla(titulo,volver){
-  $("h").textContent=titulo;$("m").innerHTML="";$("l").innerHTML="";
-  $("b").hidden=!volver;$("b").onclick=volver;
-}
-function grupo(clase=""){const g=el("div","",$("m"));g.className="g "+clase;return g;}
-function boton(g,texto,activo,accion){
-  const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;
-}
-let filtro="";
 const cats=v=>v.categorias?.length?v.categorias:["Adoración matutina"];
 const unicos=l=>[...new Set(l)].sort();
 const visibles=()=>D.videos.filter(v=>!filtro||cats(v).includes(filtro));
 const limpio=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const cita=v=>{
+  if(!v.libro||!Number(v.capitulo))return "";
+  return `${v.libro} ${v.capitulo}${v.versiculos?":"+v.versiculos:""}`;
+};
+function pantalla(titulo,volver){
+  $("h").textContent=titulo;$("m").innerHTML="";$("l").innerHTML="";
+  $("b").hidden=!volver;$("b").onclick=volver;scrollTo(0,0);
+}
+function grupo(clase="",padre=$("m")){const g=el("div","",padre);g.className="g "+clase;return g;}
+function boton(g,texto,activo,accion){const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;return b;}
 function chips(opciones,actual,elegir){
   const g=el("div","",$("m"));g.className="chips";
   ["",...opciones].forEach(o=>boton(g,o||"Todos",o===actual,()=>elegir(o)));
 }
+function filas(vs,donde){
+  vs.forEach(v=>{
+    const a=el(v.enlace?"a":"span",v.titulo||"Ver video",donde);
+    const extra=[cita(v),v.orador].filter(Boolean).join(", ");
+    if(extra)el("small",` (${extra})`,a);
+    if(!v.enlace){el("small"," · pendiente",a);return;}
+    a.href="#";a.onclick=e=>{e.preventDefault();reproducir(v);};
+  });
+}
+function lista(vs,bajar=true){
+  $("l").innerHTML="";
+  if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
+  filas(vs,$("l"));
+  if(bajar)$("l").scrollIntoView();
+}
 function inicio(){
-  filtro="";pantalla("¿Cómo quieres buscar?");
-  const i=el("input","",$("m"));i.type="search";i.placeholder="Buscar título, orador, libro o tema";
-  i.oninput=()=>{
-    const q=limpio(i.value.trim());
-    if(!q){$("l").innerHTML="";return;}
-    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,`${v.libro||""} ${v.capitulo||""}`,...cats(v),...(v.temas||[])].join(" ")).includes(q)),false);
-  };
+  filtro="";pantalla("Videos",null);
+  const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro o tema";
   const g=grupo("menu");
-  boton(g,"La Biblia libro a libro",true,libros);
-  boton(g,"Por categorías y temas",true,categorias);
+  boton(g,"📖 La Biblia libro a libro",false,libros);
+  boton(g,"🗂️ Categorías y temas",false,categorias);
+  i.oninput=()=>{
+    const q=limpio(i.value.trim());g.hidden=!!q;
+    if(!q){$("l").innerHTML="";return;}
+    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,v.libro,cita(v),...cats(v),...(v.temas||[])].join(" ")).includes(q)),false);
+  };
 }
 function libros(){
   pantalla("La Biblia libro a libro",inicio);
@@ -74,17 +103,22 @@ function libros(){
 }
 function capitulos(x){
   pantalla(x.nombre,libros);
-  if(filtro)el("p","Mostrando: "+filtro,$("m"));
+  const intro=D.videos.filter(v=>v.libro===x.nombre&&!Number(v.capitulo));
+  if(intro.length){
+    el("h2","Video sugerido",$("m"));
+    const caja=el("div","",$("m"));caja.className="lista";filas(intro,caja);
+  }
+  el("h2",filtro?"Capítulos · "+filtro:"Capítulos",$("m"));
   const g=grupo("cap");
   for(let n=1;n<=x.capitulos;n++){
-    const vs=visibles().filter(v=>v.libro===x.nombre&&v.capitulo===n);
+    const vs=visibles().filter(v=>v.libro===x.nombre&&Number(v.capitulo)===n);
     boton(g,n,vs.length,()=>lista(vs));
   }
 }
 function categorias(){
   pantalla("Categorías",inicio);
   const g=grupo("menu");
-  unicos(D.videos.flatMap(cats)).forEach(c=>boton(g,c,true,()=>categoria(c,"")));
+  unicos(D.videos.flatMap(cats)).forEach(c=>boton(g,c,false,()=>categoria(c,"")));
 }
 function categoria(c,tema){
   pantalla(c,categorias);
@@ -92,25 +126,13 @@ function categoria(c,tema){
   chips(unicos(todos.flatMap(v=>v.temas||[])),tema,t=>categoria(c,t));
   lista(todos.filter(v=>!tema||v.temas?.includes(tema)),false);
 }
-function lista(vs,bajar=true){
-  $("l").innerHTML="";
-  if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
-  vs.forEach(v=>{
-    const a=el("article","",$("l"));
-    if(v.enlace){
-      const t=el("a",v.titulo||"Ver video",a);t.className="t";t.href="#";
-      t.onclick=e=>{e.preventDefault();reproducir(v);};
-    }else el("b",v.titulo+" (pendiente)",a);
-    el("p",(v.libro?`${v.libro} ${v.capitulo}:${v.versiculos}, `:"")+v.orador,a);
-  });
-  if(bajar)$("l").scrollIntoView();
-}
 async function reproducir(v){
   const capa=el("div","",document.body);capa.className="capa";
-  const cerrar=el("button","✕ Cerrar",capa);
   const video=el("video","",capa);video.controls=true;video.autoplay=true;video.playsInline=true;
-  cerrar.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();video.pause();capa.remove();};
-  capa.requestFullscreen?.().catch(()=>{});
+  const barra=el("div","",capa);barra.className="barra";
+  boton(barra,"⤢ Pantalla completa",false,()=>capa.classList.toggle("girado"));
+  boton(barra,"✕",false,()=>{video.pause();capa.remove();try{tg?.exitFullscreen?.();}catch{}});
+  try{tg?.requestFullscreen?.();}catch{}
   try{
     let url=v.enlace;
     if(!/\.mp4($|\?)/i.test(url)){
