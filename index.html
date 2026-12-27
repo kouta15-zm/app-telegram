@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Videos por libro</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--f:#f6f7f9;--t:#1c2330;--c:#e3e6ec;--v:#2f5d9e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--f:#161b24;--t:#eef1f6;--c:#262e3b;--v:#4d83cc}}
+body{margin:0;padding:16px;background:var(--f);color:var(--t);font:16px system-ui,sans-serif}
+h1{font-size:1.3rem}
+#g{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#g.cap{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+button{font:inherit;padding:12px 4px;border:0;border-radius:6px;background:var(--c);color:var(--t)}
+.si{background:var(--v);color:#fff}
+article{border-left:4px solid var(--v);padding:4px 12px;margin:14px 0}
+a{color:var(--v);font-weight:600}
+</style></head><body>
+<button id="b" hidden>Volver</button>
+<h1 id="h">Cargando…</h1>
+<div id="g"></div><div id="l"></div>
+<script>
+let D;
+const $=id=>document.getElementById(id);
+window.Telegram?.WebApp?.expand();
+function limpiar(titulo,volver,cap){
+  $("h").textContent=titulo;$("g").innerHTML="";$("l").innerHTML="";
+  $("g").className=cap?"cap":"";$("b").hidden=!volver;$("b").onclick=volver;
+}
+function boton(texto,activo,accion){
+  const b=document.createElement("button");
+  b.textContent=texto;if(activo)b.className="si";b.onclick=accion;$("g").append(b);
+}
+function libros(){
+  limpiar("Elige un libro");
+  D.libros.forEach(x=>boton(x.nombre,D.videos.some(v=>v.libro===x.nombre),()=>capitulos(x)));
+}
+function capitulos(x){
+  limpiar(x.nombre,libros,true);
+  for(let n=1;n<=x.capitulos;n++){
+    const vs=D.videos.filter(v=>v.libro===x.nombre&&v.capitulo===n);
+    boton(n,vs.length,()=>lista(vs,x,n));
+  }
+}
+function lista(vs,x,n){
+  $("l").innerHTML="";
+  if(!vs.length)$("l").textContent=`${x.nombre} ${n}: todavía no hay videos.`;
+  vs.forEach(v=>{
+    const a=document.createElement("article");
+    a.innerHTML="<b></b><p></p>";
+    a.querySelector("b").textContent=v.titulo;
+    a.querySelector("p").textContent=`${x.nombre} ${n}:${v.versiculos}, ${v.orador}`;
+    const e=document.createElement(v.enlace?"a":"span");
+    e.textContent=v.enlace?"Ver video":"Enlace pendiente";
+    if(v.enlace){e.href=v.enlace;e.target="_blank";}
+    a.append(e);$("l").append(a);
+  });
+  $("l").scrollIntoView();
+}
+fetch("videos.json").then(r=>r.json()).then(d=>{D=d;libros();})
+.catch(()=>limpiar("No se pudo leer videos.json. Revisa comas y comillas."));
+</script></body></html>
