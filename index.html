@@ -23,13 +23,14 @@ article{border:0;border-bottom:1px solid var(--c);padding:6px 0}article p{margin
 .capa{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;z-index:9}
 .capa button{position:absolute;top:12px;right:12px;padding:10px 14px;background:#333;color:#fff;z-index:1}
 .capa video{width:100%;max-height:100%;border-radius:0}.capa a{color:#8ab8ff;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{padding:6px 12px}
+input{box-sizing:border-box;width:100%;font:inherit;padding:12px;margin-bottom:12px;border-radius:10px;border:1px solid var(--c);background:var(--f);color:var(--t)}
 </style></head><body>
 <button id="b" hidden>Volver</button>
 <h1 id="h">Cargando…</h1>
 <div id="m"></div><div id="l"></div>
 <script>
 let D;
-const TEMAS=["Ánimo","Consejos","Estudio personal","Familia","Oración","Predicación"];
 const $=id=>document.getElementById(id);
 window.Telegram?.WebApp?.expand();
 function el(tag,texto,padre){const e=document.createElement(tag);e.textContent=texto;padre.append(e);return e;}
@@ -41,37 +42,57 @@ function grupo(clase=""){const g=el("div","",$("m"));g.className="g "+clase;retu
 function boton(g,texto,activo,accion){
   const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;
 }
+let filtro="";
+const cats=v=>v.categorias?.length?v.categorias:["Adoración matutina"];
+const unicos=l=>[...new Set(l)].sort();
+const visibles=()=>D.videos.filter(v=>!filtro||cats(v).includes(filtro));
+const limpio=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function chips(opciones,actual,elegir){
+  const g=el("div","",$("m"));g.className="chips";
+  ["",...opciones].forEach(o=>boton(g,o||"Todos",o===actual,()=>elegir(o)));
+}
 function inicio(){
-  pantalla("¿Cómo quieres buscar?");
+  filtro="";pantalla("¿Cómo quieres buscar?");
+  const i=el("input","",$("m"));i.type="search";i.placeholder="Buscar título, orador, libro o tema";
+  i.oninput=()=>{
+    const q=limpio(i.value.trim());
+    if(!q){$("l").innerHTML="";return;}
+    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,`${v.libro||""} ${v.capitulo||""}`,...cats(v),...(v.temas||[])].join(" ")).includes(q)),false);
+  };
   const g=grupo("menu");
   boton(g,"La Biblia libro a libro",true,libros);
-  boton(g,"Por temas",true,temas);
+  boton(g,"Por categorías y temas",true,categorias);
 }
 function libros(){
   pantalla("La Biblia libro a libro",inicio);
+  chips(unicos(D.videos.flatMap(cats)),filtro,c=>{filtro=c;libros();});
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
     el("h2",nombre,$("m"));
     const g=grupo();
-    D.libros.slice(a,z).forEach(x=>boton(g,x.nombre,D.videos.some(v=>v.libro===x.nombre),()=>capitulos(x)));
+    D.libros.slice(a,z).forEach(x=>boton(g,x.nombre,visibles().some(v=>v.libro===x.nombre),()=>capitulos(x)));
   });
 }
 function capitulos(x){
   pantalla(x.nombre,libros);
+  if(filtro)el("p","Mostrando: "+filtro,$("m"));
   const g=grupo("cap");
   for(let n=1;n<=x.capitulos;n++){
-    const vs=D.videos.filter(v=>v.libro===x.nombre&&v.capitulo===n);
+    const vs=visibles().filter(v=>v.libro===x.nombre&&v.capitulo===n);
     boton(g,n,vs.length,()=>lista(vs));
   }
 }
-function temas(){
-  pantalla("Por temas",inicio);
-  const g=grupo();
-  TEMAS.forEach(t=>{
-    const vs=D.videos.filter(v=>v.temas?.includes(t));
-    boton(g,t,vs.length,()=>{pantalla(t,temas);lista(vs);});
-  });
+function categorias(){
+  pantalla("Categorías",inicio);
+  const g=grupo("menu");
+  unicos(D.videos.flatMap(cats)).forEach(c=>boton(g,c,true,()=>categoria(c,"")));
 }
-function lista(vs){
+function categoria(c,tema){
+  pantalla(c,categorias);
+  const todos=D.videos.filter(v=>cats(v).includes(c));
+  chips(unicos(todos.flatMap(v=>v.temas||[])),tema,t=>categoria(c,t));
+  lista(todos.filter(v=>!tema||v.temas?.includes(tema)),false);
+}
+function lista(vs,bajar=true){
   $("l").innerHTML="";
   if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
   vs.forEach(v=>{
@@ -82,7 +103,7 @@ function lista(vs){
     }else el("b",v.titulo+" (pendiente)",a);
     el("p",(v.libro?`${v.libro} ${v.capitulo}:${v.versiculos}, `:"")+v.orador,a);
   });
-  $("l").scrollIntoView();
+  if(bajar)$("l").scrollIntoView();
 }
 async function reproducir(v){
   const capa=el("div","",document.body);capa.className="capa";
