@@ -15,6 +15,14 @@ button{font:inherit;padding:12px 4px;border:0;border-radius:6px;background:var(-
 .si{background:var(--v);color:#fff}
 article{border-left:4px solid var(--v);padding:4px 12px;margin:14px 0}
 video{width:100%;border-radius:6px}a{color:var(--v)}
+body{max-width:640px;margin:auto;line-height:1.4}
+h1{letter-spacing:-.01em;margin:12px 0 16px}h2{margin:22px 0 8px;opacity:.7;font-weight:600}
+button{cursor:pointer;border-radius:10px}
+article{border:0;border-bottom:1px solid var(--c);padding:6px 0}article p{margin:4px 0;opacity:.7;font-size:.9rem}
+.t{color:#2f7de1;font-weight:600;font-size:1.05rem}
+.capa{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;justify-content:center;z-index:9}
+.capa button{position:absolute;top:12px;right:12px;padding:10px 14px;background:#333;color:#fff;z-index:1}
+.capa video{width:100%;max-height:100%;border-radius:0}.capa a{color:#8ab8ff;text-align:center}
 </style></head><body>
 <button id="b" hidden>Volver</button>
 <h1 id="h">Cargando…</h1>
@@ -68,33 +76,33 @@ function lista(vs){
   if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
   vs.forEach(v=>{
     const a=el("article","",$("l"));
-    el("b",v.titulo,a);
+    if(v.enlace){
+      const t=el("a",v.titulo||"Ver video",a);t.className="t";t.href="#";
+      t.onclick=e=>{e.preventDefault();reproducir(v);};
+    }else el("b",v.titulo+" (pendiente)",a);
     el("p",(v.libro?`${v.libro} ${v.capitulo}:${v.versiculos}, `:"")+v.orador,a);
-    if(!v.enlace){el("span","Enlace pendiente",a);return;}
-    const b=el("button","Reproducir",a);b.className="si";
-    b.onclick=()=>reproducir(v,a,b);
   });
   $("l").scrollIntoView();
 }
-async function reproducir(v,caja,b){
-  b.textContent="Cargando…";b.disabled=true;
+async function reproducir(v){
+  const capa=el("div","",document.body);capa.className="capa";
+  const cerrar=el("button","✕ Cerrar",capa);
+  const video=el("video","",capa);video.controls=true;video.autoplay=true;video.playsInline=true;
+  cerrar.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();video.pause();capa.remove();};
+  capa.requestFullscreen?.().catch(()=>{});
   try{
     let url=v.enlace;
     if(!/\.mp4($|\?)/i.test(url)){
       const clave=url.match(/(pub|docid)-[\w-]+_VIDEO/)[0];
       const r=await fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`);
       const f=(await r.json()).media[0].files;
-      url=(f.find(x=>x.label==="480p")||f[0]).progressiveDownloadURL;
+      url=(f.find(x=>x.label==="720p")||f[f.length-1]).progressiveDownloadURL;
     }
-    const video=document.createElement("video");
-    video.src=url;video.controls=true;video.playsInline=true;
-    b.replaceWith(video);video.play().catch(()=>{});
+    video.src=url;video.play().catch(()=>{});
   }catch{
-    b.remove();
-    const a=el("a","No se pudo cargar aquí. Abrir en la página",caja);
-    a.href=v.enlace;a.target="_blank";
+    const a=el("a","No se pudo cargar. Abrir en la página",capa);a.href=v.enlace;a.target="_blank";
   }
 }
-fetch("videos.json").then(r=>r.json()).then(d=>{D=d;inicio();})
+fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;inicio();})
 .catch(()=>pantalla("No se pudo leer videos.json. Revisa comas y comillas."));
 </script></body></html>
