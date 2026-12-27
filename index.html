@@ -1,61 +1,100 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Videos por libro</title>
+<title>Videos por libro y tema</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--f:#f6f7f9;--t:#1c2330;--c:#e3e6ec;--v:#2f5d9e;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--f:#161b24;--t:#eef1f6;--c:#262e3b;--v:#4d83cc}}
 body{margin:0;padding:16px;background:var(--f);color:var(--t);font:16px system-ui,sans-serif}
-h1{font-size:1.3rem}
-#g{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
-#g.cap{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+h1{font-size:1.3rem}h2{font-size:1rem}
+.g{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.cap{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.menu{grid-template-columns:1fr}.menu button{padding:22px;font-size:1.1rem}
 button{font:inherit;padding:12px 4px;border:0;border-radius:6px;background:var(--c);color:var(--t)}
 .si{background:var(--v);color:#fff}
 article{border-left:4px solid var(--v);padding:4px 12px;margin:14px 0}
-a{color:var(--v);font-weight:600}
+video{width:100%;border-radius:6px}a{color:var(--v)}
 </style></head><body>
 <button id="b" hidden>Volver</button>
 <h1 id="h">Cargando…</h1>
-<div id="g"></div><div id="l"></div>
+<div id="m"></div><div id="l"></div>
 <script>
 let D;
+const TEMAS=["Ánimo","Consejos","Estudio personal","Familia","Oración","Predicación"];
 const $=id=>document.getElementById(id);
 window.Telegram?.WebApp?.expand();
-function limpiar(titulo,volver,cap){
-  $("h").textContent=titulo;$("g").innerHTML="";$("l").innerHTML="";
-  $("g").className=cap?"cap":"";$("b").hidden=!volver;$("b").onclick=volver;
+function el(tag,texto,padre){const e=document.createElement(tag);e.textContent=texto;padre.append(e);return e;}
+function pantalla(titulo,volver){
+  $("h").textContent=titulo;$("m").innerHTML="";$("l").innerHTML="";
+  $("b").hidden=!volver;$("b").onclick=volver;
 }
-function boton(texto,activo,accion){
-  const b=document.createElement("button");
-  b.textContent=texto;if(activo)b.className="si";b.onclick=accion;$("g").append(b);
+function grupo(clase=""){const g=el("div","",$("m"));g.className="g "+clase;return g;}
+function boton(g,texto,activo,accion){
+  const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;
+}
+function inicio(){
+  pantalla("¿Cómo quieres buscar?");
+  const g=grupo("menu");
+  boton(g,"La Biblia libro a libro",true,libros);
+  boton(g,"Por temas",true,temas);
 }
 function libros(){
-  limpiar("Elige un libro");
-  D.libros.forEach(x=>boton(x.nombre,D.videos.some(v=>v.libro===x.nombre),()=>capitulos(x)));
+  pantalla("La Biblia libro a libro",inicio);
+  [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
+    el("h2",nombre,$("m"));
+    const g=grupo();
+    D.libros.slice(a,z).forEach(x=>boton(g,x.nombre,D.videos.some(v=>v.libro===x.nombre),()=>capitulos(x)));
+  });
 }
 function capitulos(x){
-  limpiar(x.nombre,libros,true);
+  pantalla(x.nombre,libros);
+  const g=grupo("cap");
   for(let n=1;n<=x.capitulos;n++){
     const vs=D.videos.filter(v=>v.libro===x.nombre&&v.capitulo===n);
-    boton(n,vs.length,()=>lista(vs,x,n));
+    boton(g,n,vs.length,()=>lista(vs));
   }
 }
-function lista(vs,x,n){
+function temas(){
+  pantalla("Por temas",inicio);
+  const g=grupo();
+  TEMAS.forEach(t=>{
+    const vs=D.videos.filter(v=>v.temas?.includes(t));
+    boton(g,t,vs.length,()=>{pantalla(t,temas);lista(vs);});
+  });
+}
+function lista(vs){
   $("l").innerHTML="";
-  if(!vs.length)$("l").textContent=`${x.nombre} ${n}: todavía no hay videos.`;
+  if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
   vs.forEach(v=>{
-    const a=document.createElement("article");
-    a.innerHTML="<b></b><p></p>";
-    a.querySelector("b").textContent=v.titulo;
-    a.querySelector("p").textContent=`${x.nombre} ${n}:${v.versiculos}, ${v.orador}`;
-    const e=document.createElement(v.enlace?"a":"span");
-    e.textContent=v.enlace?"Ver video":"Enlace pendiente";
-    if(v.enlace){e.href=v.enlace;e.target="_blank";}
-    a.append(e);$("l").append(a);
+    const a=el("article","",$("l"));
+    el("b",v.titulo,a);
+    el("p",(v.libro?`${v.libro} ${v.capitulo}:${v.versiculos}, `:"")+v.orador,a);
+    if(!v.enlace){el("span","Enlace pendiente",a);return;}
+    const b=el("button","Reproducir",a);b.className="si";
+    b.onclick=()=>reproducir(v,a,b);
   });
   $("l").scrollIntoView();
 }
-fetch("videos.json").then(r=>r.json()).then(d=>{D=d;libros();})
-.catch(()=>limpiar("No se pudo leer videos.json. Revisa comas y comillas."));
+async function reproducir(v,caja,b){
+  b.textContent="Cargando…";b.disabled=true;
+  try{
+    let url=v.enlace;
+    if(!/\.mp4($|\?)/i.test(url)){
+      const clave=url.match(/(pub|docid)-[\w-]+_VIDEO/)[0];
+      const r=await fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`);
+      const f=(await r.json()).media[0].files;
+      url=(f.find(x=>x.label==="480p")||f[0]).progressiveDownloadURL;
+    }
+    const video=document.createElement("video");
+    video.src=url;video.controls=true;video.playsInline=true;
+    b.replaceWith(video);video.play().catch(()=>{});
+  }catch{
+    b.remove();
+    const a=el("a","No se pudo cargar aquí. Abrir en la página",caja);
+    a.href=v.enlace;a.target="_blank";
+  }
+}
+fetch("videos.json").then(r=>r.json()).then(d=>{D=d;inicio();})
+.catch(()=>pantalla("No se pudo leer videos.json. Revisa comas y comillas."));
 </script></body></html>
