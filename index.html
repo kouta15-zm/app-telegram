@@ -37,6 +37,7 @@ input{width:100%;padding:13px;margin-bottom:12px}
 .lista a,.lista span{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;font-size:.9rem}
 .lista .mini{flex:none;width:100%;height:auto;aspect-ratio:16/9}
 .menu button{width:100%}
+.lista .mini{color:#fff;font:700 1.15rem Georgia,serif;text-align:center;padding:6px}
 </style></head><body>
 <header><button id="b" hidden>‹ Volver</button><button id="tema"></button></header>
 <h1 id="h">Cargando…</h1>
@@ -82,7 +83,9 @@ function filtros(redibujar){
 function filas(vs,donde){
   vs.forEach(v=>{
     const a=el(v.enlace?"a":"span","",donde);
-    const mini=el("i","▶",a);mini.className="mini";
+    const mini=el("i",v.libro?v.libro+(Number(v.capitulo)?" "+v.capitulo:""):cats(v)[0],a);mini.className="mini";
+    const n=D.libros.findIndex(x=>x.nombre===v.libro);
+    mini.style.background=`hsl(${n<0?220:(n*37)%360} 42% 34%)`;
     if(v.enlace||v.miniatura){mini.video=v;ojo.observe(mini);}
     el("div",v.titulo||"Ver video",a);
     el("small",[cita(v),v.orador,v.enlace?"":"pendiente"].filter(Boolean).join(" · "),a);
@@ -157,18 +160,12 @@ function claveDe(v){
 const ojo=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){ojo.unobserve(e.target);miniatura(e.target,e.target.video);}
 }),{rootMargin:"600px"});
-function cuadro(caja,v){
-  if(!/\.mp4($|\?)/i.test(v.enlace||""))return;
-  const m=document.createElement("video");
-  m.muted=true;m.playsInline=true;m.preload="metadata";m.src=v.enlace+"#t=8";
-  caja.append(m);
-}
 function imagen(caja,src,falla){
   const img=el("img","",caja);img.alt="";img.decoding="async";
   img.onerror=()=>{img.remove();falla?.();};img.src=src;
 }
 async function miniatura(caja,v){
-  const plan=()=>cuadro(caja,v);
+  const plan=()=>{};
   if(v.miniatura)return imagen(caja,v.miniatura,plan);
   const clave=claveDe(v);if(!clave)return plan();
   try{
