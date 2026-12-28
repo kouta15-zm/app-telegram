@@ -7,7 +7,7 @@
 :root{--f:#0f1420;--s:#1a2233;--l:#2a344a;--t:#edf1f8;--m:#98a3b8;--v:#4f7fe0;--a:#8fb4ff;color-scheme:dark}
 :root.claro{--f:#f4f6fa;--s:#fff;--l:#dde2ec;--t:#172033;--m:#5d687d;--v:#2f62c8;--a:#1f55c0;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:640px;padding:14px 16px 32px;background:var(--f);color:var(--t);font:16px/1.4 system-ui,sans-serif}
+body{margin:0 auto;max-width:1100px;padding:14px 16px 32px;background:var(--f);color:var(--t);font:16px/1.4 system-ui,sans-serif}
 header{display:flex;justify-content:space-between;min-height:40px}
 h1{font:700 1.55rem Georgia,serif;margin:14px 0}
 h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--m);margin:22px 0 8px}
@@ -32,12 +32,17 @@ input{width:100%;padding:13px;margin-bottom:12px}
 .lista a,.lista span{display:flex;gap:12px;align-items:center;padding:8px}
 .mini{position:relative;flex:0 0 92px;height:52px;border-radius:8px;overflow:hidden;background:var(--l);color:var(--m);display:flex;align-items:center;justify-content:center;font-style:normal}
 .mini img,.mini video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.lista{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:stretch}
+#l.lista{display:block}
+.lista a,.lista span{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;font-size:.9rem}
+.lista .mini{flex:none;width:100%;height:auto;aspect-ratio:16/9}
+.menu button{width:100%}
 </style></head><body>
 <header><button id="b" hidden>‹ Volver</button><button id="tema"></button></header>
 <h1 id="h">Cargando…</h1>
-<div id="m"></div><div id="l" class="lista"></div>
+<div id="m"></div><div id="l"></div>
 <script>
-let D,filtro="";
+let D;
 const $=id=>document.getElementById(id);
 const tg=window.Telegram?.WebApp;
 tg?.expand();
@@ -52,110 +57,119 @@ pintar(guardado);
 $("tema").onclick=()=>pintar(!document.documentElement.classList.contains("claro"));
 function el(tag,texto,padre){const e=document.createElement(tag);e.textContent=texto;padre.append(e);return e;}
 const cats=v=>v.categorias?.length?v.categorias:["Adoración matutina"];
+const tags=v=>[...new Set([...cats(v),...(v.temas||[])])];
+const sel=new Set();
 const unicos=l=>[...new Set(l)].sort();
-const visibles=()=>D.videos.filter(v=>!filtro||cats(v).includes(filtro));
+const visibles=()=>D.videos.filter(v=>[...sel].every(t=>tags(v).includes(t)));
+const total=n=>n===1?"1 video":`${n} videos`;
 const limpio=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const cita=v=>{
-  if(!v.libro||!Number(v.capitulo))return "";
-  return `${v.libro} ${v.capitulo}${v.versiculos?":"+v.versiculos:""}`;
-};
+const cita=v=>!v.libro||!Number(v.capitulo)?"":`${v.libro} ${v.capitulo}${v.versiculos?":"+v.versiculos:""}`;
 function pantalla(titulo,volver){
   $("h").textContent=titulo;$("m").innerHTML="";$("l").innerHTML="";
   $("b").hidden=!volver;$("b").onclick=volver;scrollTo(0,0);
 }
 function grupo(clase="",padre=$("m")){const g=el("div","",padre);g.className="g "+clase;return g;}
 function boton(g,texto,activo,accion){const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;return b;}
-function chips(opciones,actual,elegir){
+function filtros(redibujar){
   const g=el("div","",$("m"));g.className="chips";
-  ["",...opciones].forEach(o=>boton(g,o||"Todos",o===actual,()=>elegir(o)));
+  boton(g,`Todos (${D.videos.length})`,!sel.size,()=>{sel.clear();redibujar();});
+  unicos(D.videos.flatMap(tags)).forEach(t=>{
+    const n=visibles().filter(v=>tags(v).includes(t)).length;
+    if(!n&&!sel.has(t))return;
+    boton(g,`${t} (${n})`,sel.has(t),()=>{sel.has(t)?sel.delete(t):sel.add(t);redibujar();});
+  });
 }
 function filas(vs,donde){
   vs.forEach(v=>{
     const a=el(v.enlace?"a":"span","",donde);
     const mini=el("i","▶",a);mini.className="mini";
     if(v.enlace||v.miniatura){mini.video=v;ojo.observe(mini);}
-    const texto=el("div",v.titulo||"Ver video",a);
-    const extra=[cita(v),v.orador].filter(Boolean).join(", ");
-    if(extra)el("small",` (${extra})`,texto);
-    if(!v.enlace){el("small"," · pendiente",texto);return;}
-    a.href="#";a.onclick=e=>{e.preventDefault();reproducir(v);};
+    el("div",v.titulo||"Ver video",a);
+    el("small",[cita(v),v.orador,v.enlace?"":"pendiente"].filter(Boolean).join(" · "),a);
+    if(v.enlace){a.href="#";a.onclick=e=>{e.preventDefault();reproducir(v);};}
   });
 }
 function lista(vs,bajar=true){
   $("l").innerHTML="";
-  if(!vs.length)el("p","Todavía no hay videos aquí.",$("l"));
-  filas(vs,$("l"));
+  el("p",total(vs.length),$("l")).className="total";
+  const caja=el("div","",$("l"));caja.className="lista";filas(vs,caja);
   if(bajar)$("l").scrollIntoView();
 }
 function inicio(){
-  filtro="";pantalla("Videos",null);
-  el("p",`${D.videos.length} videos en total`,$("m")).className="total";
+  sel.clear();pantalla("Videos",null);
+  el("p",total(D.videos.length)+" en total",$("m")).className="total";
   const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro o tema";
   const g=grupo("menu");
   boton(g,"📖 La Biblia libro a libro",false,libros);
-  boton(g,"🗂️ Categorías y temas",false,categorias);
+  boton(g,"🗂️ Categorías y temas",false,explorar);
   i.oninput=()=>{
     const q=limpio(i.value.trim());g.hidden=!!q;
     if(!q){$("l").innerHTML="";return;}
-    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,v.libro,cita(v),...cats(v),...(v.temas||[])].join(" ")).includes(q)),false);
+    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,v.libro,cita(v),...tags(v)].join(" ")).includes(q)),false);
   };
+}
+function explorar(){
+  const y=scrollY;pantalla("Categorías y temas",inicio);
+  filtros(explorar);lista(visibles(),false);scrollTo(0,y);
 }
 function libros(){
   pantalla("La Biblia libro a libro",inicio);
-  chips(unicos(D.videos.flatMap(cats)),filtro,c=>{filtro=c;libros();});
+  filtros(libros);
+  const vs=visibles();
+  boton(grupo("menu"),`Ver ${total(vs.length)}`,false,()=>lista(vs));
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
     el("h2",nombre,$("m"));
     const g=grupo();
-    D.libros.slice(a,z).forEach(x=>boton(g,x.nombre,visibles().some(v=>v.libro===x.nombre),()=>capitulos(x)));
+    D.libros.slice(a,z).forEach(x=>{
+      const n=vs.filter(v=>v.libro===x.nombre).length;
+      boton(g,n?`${x.nombre} (${n})`:x.nombre,n,()=>capitulos(x));
+    });
   });
 }
 function capitulos(x){
   pantalla(x.nombre,libros);
+  const del=visibles().filter(v=>v.libro===x.nombre);
+  el("p",total(del.length)+(sel.size?" · "+[...sel].join(" + "):""),$("m")).className="total";
   const intro=D.videos.filter(v=>v.libro===x.nombre&&!Number(v.capitulo));
   if(intro.length){
     el("h2","Video sugerido",$("m"));
     const caja=el("div","",$("m"));caja.className="lista";filas(intro,caja);
   }
-  el("h2",filtro?"Capítulos · "+filtro:"Capítulos",$("m"));
+  el("h2","Capítulos",$("m"));
   const g=grupo("cap");
   for(let n=1;n<=x.capitulos;n++){
-    const vs=visibles().filter(v=>v.libro===x.nombre&&Number(v.capitulo)===n);
+    const vs=del.filter(v=>Number(v.capitulo)===n);
     boton(g,n,vs.length,()=>lista(vs));
   }
 }
-function categorias(){
-  pantalla("Categorías",inicio);
-  const g=grupo("menu");
-  unicos(D.videos.flatMap(cats)).forEach(c=>boton(g,c,false,()=>categoria(c,"")));
-}
-function categoria(c,tema){
-  pantalla(c,categorias);
-  const todos=D.videos.filter(v=>cats(v).includes(c));
-  chips(unicos(todos.flatMap(v=>v.temas||[])),tema,t=>categoria(c,t));
-  lista(todos.filter(v=>!tema||v.temas?.includes(tema)),false);
-}
-async function datos(url){
+const pedidos={};
+function datos(url){
   const clave=url.match(/(pub|docid)-[\w-]+_VIDEO/)[0];
-  const r=await fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`);
-  return (await r.json()).media[0];
+  return pedidos[clave]??=fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`)
+    .then(r=>r.json()).then(j=>j.media[0]);
+}
+function claveDe(v){
+  const c=v.clave||v.enlace?.match(/(pub|docid)-[\w-]+_VIDEO/)?.[0];
+  if(c)return c;
+  const m=v.enlace?.match(/\/([a-z0-9]+)(?:_[a-z-]+)?_S_(?:(\d{6})_)?(\d+)_r\d+p\.mp4/i);
+  return m&&`pub-${m[1]}${m[2]?"_"+m[2]:""}_${Number(m[3])}_VIDEO`;
 }
 const ojo=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){ojo.unobserve(e.target);miniatura(e.target,e.target.video);}
-}));
+}),{rootMargin:"600px"});
+function imagen(caja,src){const img=el("img","",caja);img.alt="";img.decoding="async";img.src=src;}
 async function miniatura(caja,v){
   try{
-    let src=v.miniatura;
-    if(!src&&/\.mp4($|\?)/i.test(v.enlace)){
-      const m=document.createElement("video");
-      m.muted=true;m.playsInline=true;m.preload="metadata";m.src=v.enlace+"#t=8";
-      caja.append(m);return;
-    }
+    if(v.miniatura)return imagen(caja,v.miniatura);
+    const clave=claveDe(v);if(!clave)return;
+    let src;try{src=localStorage.getItem("mini:"+clave);}catch{}
     if(!src){
-      const im=(await datos(v.enlace)).images;
+      const im=(await datos(clave)).images;
       const g=im.lsr||im.wss||im.pnr||im.sqr;
       src=g.md||g.sm||g.lg||g.xs;
+      try{localStorage.setItem("mini:"+clave,src);}catch{}
     }
-    const img=document.createElement("img");img.src=src;img.alt="";caja.append(img);
+    imagen(caja,src);
   }catch{}
 }
 async function reproducir(v){
