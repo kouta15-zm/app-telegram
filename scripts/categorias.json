@@ -1,0 +1,391 @@
+{
+ "BibleBooks": [
+  "Introducción al libro",
+  ""
+ ],
+ "VODBibleReadingStudy": [
+  "La Biblia",
+  "La lectura y el estudio de la Biblia"
+ ],
+ "VODBibleTeachings": [
+  "La Biblia",
+  "Enseñanzas bíblicas"
+ ],
+ "VODBibleAccounts": [
+  "La Biblia",
+  "Relatos bíblicos"
+ ],
+ "VODBibleMedia": [
+  "La Biblia",
+  "Personas, lugares y cosas"
+ ],
+ "VODBibleTranslations": [
+  "La Biblia",
+  "Traducciones de la Biblia"
+ ],
+ "VODBiblePrinciples": [
+  "Siga los consejos de la Biblia",
+  ""
+ ],
+ "VODBibleCreation": [
+  "La Biblia",
+  "La creación"
+ ],
+ "BJF": [
+  "Niños",
+  "Videos educativos"
+ ],
+ "ChildrenSongs": [
+  "Niños",
+  "Canciones"
+ ],
+ "ChildrenMovies": [
+  "Niños",
+  "Animaciones"
+ ],
+ "FamilyChallenges": [
+  "Familia",
+  "Retos familiares"
+ ],
+ "FamilyDatingMarriage": [
+  "Familia",
+  "El noviazgo y el matrimonio"
+ ],
+ "FamilyWorship": [
+  "Familia",
+  "Adoración en familia"
+ ],
+ "FamilyMovies": [
+  "Familia",
+  "Producciones audiovisuales"
+ ],
+ "VODIntExpTransformations": [
+  "Experiencias",
+  "Cambio de vida"
+ ],
+ "VODIntExpBlessings": [
+  "Experiencias",
+  "Servicio a Jehová"
+ ],
+ "VODIntExpEndurance": [
+  "Experiencias",
+  "Aguante"
+ ],
+ "VODIntExpYouth": [
+  "Experiencias",
+  "Jóvenes"
+ ],
+ "OriginsLife": [
+  "Experiencias",
+  "Fe"
+ ],
+ "VODIntExpArchives": [
+  "Experiencias",
+  "Historia"
+ ],
+ "VODMinistryMidweekMeeting": [
+  "Nuestras reuniones y ministerio",
+  "Reuniones semanales"
+ ],
+ "VODMinistryTools": [
+  "Nuestras reuniones y ministerio",
+  "Ayudas para la predicación"
+ ],
+ "VODMinistryTeachings": [
+  "Nuestras reuniones y ministerio",
+  "Enseñanzas importantes de la Biblia"
+ ],
+ "VODMinistryImproveSkills": [
+  "Nuestras reuniones y ministerio",
+  "Mejore sus habilidades en el ministerio"
+ ],
+ "VODMinistryMethods": [
+  "Nuestras reuniones y ministerio",
+  "Maneras de predicar"
+ ],
+ "VODMinistryExpandMinistry": [
+  "Nuestras reuniones y ministerio",
+  "Formas de ampliar nuestro ministerio"
+ ],
+ "MeetingsConventions": [
+  "Nuestras reuniones y ministerio",
+  "Reuniones, asambleas de circuito y asambleas regionales"
+ ],
+ "VODSampleConversations": [
+  "Nuestras reuniones y ministerio",
+  "Ideas para conversar (2016-2023)"
+ ],
+ "DramasGoodNews": [
+  "Producciones audiovisuales",
+  "Las buenas noticias según Jesús"
+ ],
+ "VODMoviesBibleTimes": [
+  "Producciones audiovisuales",
+  "De tiempos bíblicos"
+ ],
+ "VODMoviesModernDay": [
+  "Producciones audiovisuales",
+  "De la actualidad"
+ ],
+ "VODMoviesExtras": [
+  "Producciones audiovisuales",
+  "Extras"
+ ],
+ "VODMoviesAnimated": [
+  "Producciones audiovisuales",
+  "Animaciones"
+ ],
+ "VODOriginalSongs": [
+  "Música",
+  "Canciones originales"
+ ],
+ "VODSJJMeetings": [
+  "Música",
+  "Cantemos con gozo a Jehová (para las reuniones)"
+ ],
+ "ChildrensSongs": [
+  "Música",
+  "Canciones para niños"
+ ],
+ "VODConvMusic": [
+  "Música",
+  "Preludios musicales de las asambleas regionales"
+ ],
+ "MakingMusic": [
+  "Música",
+  "Interpretaciones musicales"
+ ],
+ "VODSingToJah": [
+  "Música",
+  "Cantemos a Jehová"
+ ],
+ "VODActivitiesTranslation": [
+  "Qué hacemos",
+  "Traducción"
+ ],
+ "VODActivitiesAVProduction": [
+  "Qué hacemos",
+  "Producción de programas en audio y video"
+ ],
+ "VODActivitiesPrintingShipping": [
+  "Qué hacemos",
+  "Producción y distribución de publicaciones"
+ ],
+ "VODActivitiesConstruction": [
+  "Qué hacemos",
+  "Obras de construcción"
+ ],
+ "VODActivitiesReliefWork": [
+  "Qué hacemos",
+  "Labores de socorro"
+ ],
+ "VODActivitiesTheoSchools": [
+  "Qué hacemos",
+  "Escuelas bíblicas y capacitación"
+ ],
+ "VODActivitiesSpecialEvents": [
+  "Qué hacemos",
+  "Eventos especiales"
+ ],
+ "Reports": [
+  "Nuestra organización",
+  "Informes de diferentes partes del mundo"
+ ],
+ "VODOrgBethel": [
+  "Nuestra organización",
+  "Betel"
+ ],
+ "AccomplishMinistry": [
+  "Nuestra organización",
+  "Organizados para efectuar nuestra predicación"
+ ],
+ "VODOrgHistory": [
+  "Nuestra organización",
+  "Historia"
+ ],
+ "VODOrgLegal": [
+  "Nuestra organización",
+  "Asuntos legales"
+ ],
+ "VODOrgBloodlessMedicine": [
+  "Nuestra organización",
+  "Medicina sin sangre"
+ ],
+ "SeriesADayInTheLifeOf": [
+  "Series",
+  "Un día en la vida de..."
+ ],
+ "VODMinistryApplyTeaching": [
+  "Series",
+  "Seamos mejores lectores y maestros"
+ ],
+ "SeriesBJFSongs": [
+  "Series",
+  "Hazte amigo de Jehová (canciones)"
+ ],
+ "SeriesBJFLessons": [
+  "Series",
+  "Hazte amigo de Jehová (videos)"
+ ],
+ "SeriesDigForTreasures": [
+  "Series",
+  "Descubramos más tesoros"
+ ],
+ "SeriesLFFVideos": [
+  "Series",
+  "Disfrute de la vida (videos)"
+ ],
+ "SeriesBibleTeachings": [
+  "Series",
+  "Enseñanzas importantes de la Biblia"
+ ],
+ "SeriesHappyMarriage": [
+  "Series",
+  "Secretos para un matrimonio feliz"
+ ],
+ "SeriesFullTimeService": [
+  "Series",
+  "El servicio de tiempo completo fortalece tus cualidades cristianas"
+ ],
+ "SeriesImitateFaith": [
+  "Series",
+  "Ejemplos de fe"
+ ],
+ "SeriesBibleBooks": [
+  "Series",
+  "Información sobre los libros de la Biblia"
+ ],
+ "SeriesIronSharpens": [
+  "Series",
+  "El hierro afila el hierro"
+ ],
+ "SeriesJehovahsFriends": [
+  "Series",
+  "Aprende de los amigos de Jehová"
+ ],
+ "SeriesLearnFromThem": [
+  "Series",
+  "Aprendamos de ellos"
+ ],
+ "SeriesWTLessons": [
+  "Series",
+  "Lecciones de La Atalaya"
+ ],
+ "VODLovePeople": [
+  "Series",
+  "Hacer discípulos: una obra de amor"
+ ],
+ "SeriesLoveMinistry": [
+  "Series",
+  "Disfruta del ministerio"
+ ],
+ "SeriesMyTeenLife": [
+  "Series",
+  "Cuando eres adolescente"
+ ],
+ "SeriesNeetaJade": [
+  "Series",
+  "Rita y Coral"
+ ],
+ "SeriesOrgAccomplishments": [
+  "Series",
+  "Logros de la organización"
+ ],
+ "SeriesOurHistory": [
+  "Series",
+  "Del pasado al presente"
+ ],
+ "VODPureWorshipIntro": [
+  "Series",
+  "Adoración pura | Presentación de los capítulos"
+ ],
+ "SeriesReasonsFaith": [
+  "Series",
+  "Razones para tener fe"
+ ],
+ "SeriesBibleChangesLives": [
+  "Series",
+  "La Biblia les cambió la vida"
+ ],
+ "SeriesGoodNews": [
+  "Series",
+  "Las buenas noticias según Jesús"
+ ],
+ "SeriesTruthTransforms": [
+  "Series",
+  "La verdad cambia la vida de las personas"
+ ],
+ "SeriesOriginsLife": [
+  "Series",
+  "Opiniones sobre el origen de la vida"
+ ],
+ "SeriesWCGVideos": [
+  "Series",
+  "Seamos valientes al andar con Dios (videos)"
+ ],
+ "SeriesWasItDesigned": [
+  "Series",
+  "¿Lo diseñó alguien?"
+ ],
+ "SeriesWebsiteAppHelp": [
+  "Series",
+  "Ayuda del sitio web y la aplicación"
+ ],
+ "SeriesWhatPeersSay": [
+  "Series",
+  "Lo que opinan otros jóvenes"
+ ],
+ "SeriesWhereAreTheyNow": [
+  "Series",
+  "¿Qué ha sido de ellos?"
+ ],
+ "StudioFeatured": [
+  "JW Broadcasting",
+  ""
+ ],
+ "StudioMonthlyPrograms": null,
+ "StudioTalks": [
+  "JW Broadcasting",
+  "Discursos"
+ ],
+ "StudioNewsReports": [
+  "JW Broadcasting",
+  "Noticias y anuncios"
+ ],
+ "TeenSpiritualGrowth": [
+  "Jóvenes",
+  "Progreso espiritual"
+ ],
+ "TeenSocialLife": [
+  "Jóvenes",
+  "Vida social"
+ ],
+ "TeenGoals": [
+  "Jóvenes",
+  "Metas"
+ ],
+ "TeenWhatPeersSay": [
+  "Jóvenes",
+  "Entrevistas y experiencias"
+ ],
+ "TeenMovies": [
+  "Jóvenes",
+  "Producciones audiovisuales"
+ ],
+ "VODPgmEvtMorningWorship": [
+  "Adoración matutina",
+  ""
+ ],
+ "VODPgmEvtGilead": [
+  "Graduación de Galaad",
+  ""
+ ],
+ "VODPgmEvtAnnMtg": [
+  "Reunión anual",
+  ""
+ ],
+ "VODPgmEvtSpecial": [
+  "Programas especiales",
+  ""
+ ]
+}

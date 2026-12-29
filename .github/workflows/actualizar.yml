@@ -1,0 +1,24 @@
+name: Buscar videos nuevos en jw.org
+on:
+  schedule:
+    - cron: "0 11 * * *"   # todos los días, 08:00 en Chile (verano)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/actualizar.py
+      - name: Guardar cambios
+        run: |
+          if git diff --quiet videos.json; then echo "Sin videos nuevos"; exit 0; fi
+          git config user.name "kouta15-zm"
+          git config user.email "69737623+kouta15-zm@users.noreply.github.com"
+          git add videos.json
+          git commit -m "Videos nuevos de jw.org ($(date +%F))"
+          git push

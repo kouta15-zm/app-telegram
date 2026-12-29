@@ -65,6 +65,11 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .login .prin{width:100%;background:var(--v);border-color:var(--v);color:#fff;font-weight:600;padding:13px}
 .login .link{width:100%;background:none;border:0;color:var(--a);margin-top:10px;padding:8px}
 .login .err{color:var(--r);text-align:center;min-height:1.2em;font-size:.88rem;margin:6px 0 0}
+.nube{display:flex;flex-wrap:wrap;gap:7px}
+.nube button{padding:7px 14px;border-radius:99px;font-size:.86rem}
+h2 .plegar{all:unset;cursor:pointer;color:var(--a);font:inherit;letter-spacing:inherit}
+#nav .badge{position:absolute;top:0;right:22%;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--r);color:#fff;font:700 .62rem/16px system-ui;text-align:center}
+#nav button{position:relative}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--s2);border-top:1px solid var(--l);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 #nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-radius:10px;padding:4px 2px;color:var(--m);font-size:.68rem}
 #nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -107,10 +112,10 @@ function alternar(set,nombre,v){
 
 /* ---------- Datos ---------- */
 const cats=v=>v.categorias?.length?v.categorias:["Adoración matutina"];
-const tags=v=>[...new Set([...cats(v),...(v.temas||[])])];
+const tags=v=>v._t||(v._t=[...new Set([...cats(v),...(v.temas||[])])]);
 const sel=new Set();
 const unicos=l=>[...new Set(l)].sort((a,b)=>a.localeCompare(b,"es"));
-const pasa=v=>[...sel].every(t=>tags(v).includes(t));
+const pasa=v=>{if(!sel.size)return true;const t=tags(v);for(const x of sel)if(!t.includes(x))return false;return true;};
 const visibles=()=>D.videos.filter(pasa);
 const total=n=>n===1?"1 video":`${n} videos`;
 const limpio=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -121,8 +126,9 @@ function indexar(){
   // Cada video aporta su texto principal (seg 0) y cada referencia con su minuto
   E=[];
   D.videos.forEach(v=>{
-    E.push({v,libro:v.libro,capitulo:Number(v.capitulo),versiculos:v.versiculos,seg:0,principal:true});
-    (v.referencias||[]).forEach(r=>E.push({v,libro:r.libro,capitulo:Number(r.capitulo),versiculos:r.versiculos,seg:r.inicio||0,principal:false}));
+    E.push({v,libro:v.libro,capitulo:Number(v.capitulo),versiculos:v.versiculos,seg:0,principal:true,
+      q:limpio([v.titulo,v.orador,v.libro,cita(v.libro,v.capitulo,v.versiculos),...tags(v)].join(" "))});
+    (v.referencias||[]).forEach(r=>E.push({v,libro:r.libro,capitulo:Number(r.capitulo),versiculos:r.versiculos,seg:r.inicio||0,principal:false,q:limpio(cita(r.libro,r.capitulo,r.versiculos))}));
   });
 }
 
@@ -136,14 +142,31 @@ function boton(g,texto,activo,accion){const b=el("button",texto,g);if(activo)b.c
 function opcion(g,icono,titulo,sub,accion){
   const b=el("button",null,g);el("b",icono,b);const d=el("span",titulo,b);el("small",sub,d);b.onclick=accion;
 }
+function conteo(){const c={};for(const v of visibles())for(const t of tags(v))c[t]=(c[t]||0)+1;return c;}
 function filtros(redibujar,padre=$("m")){
-  const g=el("div","",padre);g.className="chips";
+  const g=el("div","",padre);g.className="chips";const c=conteo();
   boton(g,`Todos (${D.videos.length})`,!sel.size,()=>{sel.clear();redibujar();});
   unicos(D.videos.flatMap(tags)).forEach(t=>{
-    const n=visibles().filter(v=>tags(v).includes(t)).length;
-    if(!n&&!sel.has(t))return;
+    const n=c[t]||0;if(!n&&!sel.has(t))return;
     boton(g,`${t} (${n})`,sel.has(t),()=>{sel.has(t)?sel.delete(t):sel.add(t);redibujar();});
   });
+}
+function nubes(redibujar){
+  const c=conteo(),todasC=unicos(D.videos.flatMap(cats));
+  const chip=(g,t)=>{const n=c[t]||0;if(!n&&!sel.has(t))return;
+    boton(g,`${t} (${n})`,sel.has(t),()=>{sel.has(t)?sel.delete(t):sel.add(t);redibujar();});};
+  el("h2","Categorías",$("m"));
+  const g1=el("div","",$("m"));g1.className="nube";
+  boton(g1,`Todos (${D.videos.length})`,!sel.size,()=>{sel.clear();redibujar();});
+  todasC.forEach(t=>chip(g1,t));
+  const temas=unicos(D.videos.flatMap(v=>v.temas||[])).filter(t=>!todasC.includes(t));
+  if(temas.length){
+    const h=el("h2","",$("m"));const b=el("button",`Temas y series (${temas.filter(t=>c[t]).length}) ▾`,h);b.className="plegar";
+    const g2=el("div","",$("m"));g2.className="nube";g2.hidden=!temas.some(t=>sel.has(t));
+    b.onclick=()=>{g2.hidden=!g2.hidden;};
+    temas.forEach(t=>chip(g2,t));
+  }
+  el("h2",sel.size?"Videos · "+[...sel].join(" + "):"Todos los videos",$("m"));
 }
 const aEntrada=v=>({v,libro:v.libro,capitulo:Number(v.capitulo),versiculos:v.versiculos,seg:0,principal:true});
 function tarjeta(e,donde){
@@ -171,7 +194,10 @@ function lista(es,bajar=true,donde=$("l"),vacio){
   donde.innerHTML="";
   if(!es.length&&vacio){el("p",vacio,donde).className="vacio";return;}
   el("p",total(es.length),donde).className="total";
-  const caja=el("div","",donde);caja.className="lista";es.forEach(e=>tarjeta(e,caja));
+  const caja=el("div","",donde);caja.className="lista";
+  let k=0;const paso=()=>{const fin=Math.min(k+36,es.length);for(;k<fin;k++)tarjeta(es[k],caja);return k<es.length;};
+  if(paso()){const mas=el("div","",donde);mas.style.height="1px";
+    const o=new IntersectionObserver(x=>{if(x[0].isIntersecting&&!paso()){o.disconnect();mas.remove();}},{rootMargin:"900px"});o.observe(mas);}
   if(bajar)donde.scrollIntoView({behavior:"smooth"});
 }
 const ICO={
@@ -179,19 +205,32 @@ const ICO={
  cat:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
  tarde:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
  fav:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+ nuevo:'<path d="M12 3l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 15.4 7.2 17.9l.9-5.4-3.9-3.8 5.4-.8z"/>',
  acc:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>'};
 let tab="biblia";
 function nav(t){
   tab=t;const n=$("nav");n.hidden=false;n.innerHTML="";
   const items=[["biblia","Biblia",()=>libros()],["cat","Categorías",()=>explorar()],
     ["tarde","Ver después",()=>guardados("Ver después",TARDE,"Tocá el reloj de un video para verlo más tarde.")],
-    ["fav","Me gusta",()=>guardados("Me gusta",FAV,"Tocá el corazón de un video para guardarlo acá.")]];
+    ["fav","Me gusta",()=>guardados("Me gusta",FAV,"Tocá el corazón de un video para guardarlo acá.")],
+    ["nuevo","Nuevos",()=>nuevos()]];
   if(window.esAdmin)items.push(["acc","Accesos",()=>{nav("acc");window.panelAdmin(null);}]);
   items.forEach(([k,txt,f])=>{
     const b=el("button","",n);b.className=k===t?"on":"";
     b.innerHTML=`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;el("span",txt,b);
+    if(k==="nuevo"&&t!=="nuevo"){const n=sinVer();if(n)el("i",n>99?"99+":String(n),b).className="badge";}
     b.onclick=()=>{sel.clear();f();};
   });
+}
+function visto(){try{return localStorage.getItem("visto")||"";}catch{return "";}}
+function sinVer(){const f=visto();if(!f){const m=D.videos.reduce((x,v)=>(v.publicado||"")>x?v.publicado:x,"");try{if(m)localStorage.setItem("visto",m);}catch{}return 0;}return D.videos.filter(v=>(v.publicado||"")>f).length;}
+function nuevos(){
+  const recientes=D.videos.filter(v=>v.publicado).sort((a,b)=>b.publicado.localeCompare(a.publicado)).slice(0,60);
+  const f=visto();
+  nav("nuevo");pantalla("Nuevos en jw.org",null);
+  el("p","Se revisa jw.org una vez al día y los videos nuevos se agregan solos, con sus citas.",$("m")).className="total";
+  lista(recientes.map(aEntrada),false,$("l"),"Todavía no hay videos nuevos.");
+  if(recientes[0])try{localStorage.setItem("visto",recientes[0].publicado);}catch{}
 }
 function inicio(){sel.clear();libros();}
 function guardados(titulo,set,vacio){
@@ -199,8 +238,8 @@ function guardados(titulo,set,vacio){
   lista(D.videos.filter(v=>set.has(id(v))).map(aEntrada),false,$("l"),vacio);
 }
 function explorar(){
-  const y=scrollY;nav("cat");pantalla("Categorías y temas",null);
-  filtros(explorar);lista(visibles().map(aEntrada),false);scrollTo(0,y);
+  const y=scrollY;nav("cat");pantalla("Categorías",null);
+  nubes(explorar);lista(visibles().map(aEntrada),false);scrollTo(0,y);
 }
 const ABR=["Gé", "Éx", "Le", "Nú", "Dt", "Jos", "Jue", "Rut", "1Sa", "2Sa", "1Re", "2Re", "1Cr", "2Cr", "Esd", "Ne", "Est", "Job", "Sl", "Pr", "Ec", "Can", "Is", "Jer", "Lam", "Eze", "Da", "Os", "Joe", "Am", "Abd", "Jon", "Miq", "Na", "Hab", "Sof", "Ag", "Zac", "Mal", "Mt", "Mr", "Lu", "Juan", "Hch", "Ro", "1Co", "2Co", "Gál", "Ef", "Flp", "Col", "1Te", "2Te", "1Ti", "2Ti", "Tit", "Flm", "Heb", "Snt", "1Pe", "2Pe", "1Jn", "2Jn", "3Jn", "Jud", "Rev"];
 const TONO=[55, 55, 55, 55, 55, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 68, 68, 68, 68, 68, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 80, 80, 80, 80, 62, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 52, 52, 52, 52, 52, 52, 52, 40];
@@ -208,19 +247,19 @@ function libros(){
   nav("biblia");pantalla("La Biblia libro a libro",null);
   const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro, cita o tema";
   const cont=el("div","",$("m"));
-  i.oninput=()=>{
+  let espera;
+  i.oninput=()=>{clearTimeout(espera);espera=setTimeout(()=>{
     const q=limpio(i.value.trim());cont.hidden=!!q;
     if(!q){$("l").innerHTML="";return;}
-    const r=E.filter(e=>(e.principal?limpio([e.v.titulo,e.v.orador,e.v.libro,cita(e.libro,e.capitulo,e.versiculos),...tags(e.v)].join(" ")):limpio(cita(e.libro,e.capitulo,e.versiculos))).includes(q));
-    lista(r,false);
-  };
+    lista(E.filter(e=>e.q.includes(q)),false);
+  },180);};
   filtros(libros,cont);
-  const es=E.filter(e=>pasa(e.v));
+  const cuenta={};for(const e of E)if(pasa(e.v))cuenta[e.libro]=(cuenta[e.libro]||0)+1;
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
     el("h2",nombre,cont);
     const g=el("div","",cont);g.className="libs";
     D.libros.slice(a,z).forEach((x,k)=>{
-      const i=a+k,n=es.filter(e=>e.libro===x.nombre).length;
+      const i=a+k,n=cuenta[x.nombre]||0;
       const b=el("button","",g);b.className="lib"+(n?"":" cero");b.title=x.nombre;
       b.style.setProperty("--k",TONO[i]+"%");
       el("b",ABR[i],b);
