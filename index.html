@@ -35,6 +35,14 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .tiempo{position:absolute;left:8px;bottom:8px;background:#000c;color:#fff;font:600 .75rem system-ui;padding:3px 8px;border-radius:99px}
 .acc{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:1}
 .acc button{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:1rem;display:grid;place-items:center}
+.libs{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}
+@media(min-width:600px){.libs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
+.lib{aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:9px 9px 8px;border:0;border-radius:6px;color:#fff;background:var(--v);background:color-mix(in srgb,var(--v) var(--k),var(--s))}
+.lib b{font:600 1.12rem/1.1 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.01em}
+.lib small{font:500 .7rem system-ui,sans-serif;opacity:.8}
+.lib.cero{opacity:.38}
+:root.claro .lib{color:#fff}
+.acc.izq{right:auto;left:6px}
 .acc .fav.on{background:#ff6b6b33;color:var(--r)}
 .acc .tarde.on{background:#f5b94233;color:var(--o)}
 .txt{padding:9px 11px 12px;display:flex;flex-direction:column;gap:4px}
@@ -143,7 +151,8 @@ function tarjeta(e,donde){
   const acc=el("div","",a);acc.className="acc";
   const f=el("button",FAV.has(id(v))?"❤️":"♡",acc);f.className="fav"+(FAV.has(id(v))?" on":"");f.title="Favorito";
   f.onclick=ev=>{ev.stopPropagation();const on=alternar(FAV,"favoritos",v);f.textContent=on?"❤️":"♡";f.classList.toggle("on",on);};
-  const t=el("button","🕒",acc);t.className="tarde"+(TARDE.has(id(v))?" on":"");t.title="Ver después";
+  const acc2=el("div","",a);acc2.className="acc izq";
+  const t=el("button","🕒",acc2);t.className="tarde"+(TARDE.has(id(v))?" on":"");t.title="Ver después";
   t.onclick=ev=>{ev.stopPropagation();const on=alternar(TARDE,"verDespues",v);t.classList.toggle("on",on);};
   const tx=el("div","",a);tx.className="txt";
   if(!e.principal)el("small","Cita: "+cita(e.libro,e.capitulo,e.versiculos),tx).className="ref";
@@ -183,16 +192,21 @@ function explorar(){
   const y=scrollY;pantalla("Categorías y temas",inicio);
   filtros(explorar);lista(visibles().map(aEntrada),false);scrollTo(0,y);
 }
+const ABR=["Gé", "Éx", "Le", "Nú", "Dt", "Jos", "Jue", "Rut", "1Sa", "2Sa", "1Re", "2Re", "1Cr", "2Cr", "Esd", "Ne", "Est", "Job", "Sl", "Pr", "Ec", "Can", "Is", "Jer", "Lam", "Eze", "Da", "Os", "Joe", "Am", "Abd", "Jon", "Miq", "Na", "Hab", "Sof", "Ag", "Zac", "Mal", "Mt", "Mr", "Lu", "Juan", "Hch", "Ro", "1Co", "2Co", "Gál", "Ef", "Flp", "Col", "1Te", "2Te", "1Ti", "2Ti", "Tit", "Flm", "Heb", "Snt", "1Pe", "2Pe", "1Jn", "2Jn", "3Jn", "Jud", "Rev"];
+const TONO=[55, 55, 55, 55, 55, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 68, 68, 68, 68, 68, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 80, 80, 80, 80, 62, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 52, 52, 52, 52, 52, 52, 52, 40];
 function libros(){
   pantalla("La Biblia libro a libro",inicio);
   filtros(libros);
   const es=E.filter(e=>pasa(e.v));
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
     el("h2",nombre,$("m"));
-    const g=grupo();
-    D.libros.slice(a,z).forEach(x=>{
-      const n=es.filter(e=>e.libro===x.nombre).length;
-      boton(g,n?`${x.nombre} (${n})`:x.nombre,n,()=>capitulos(x));
+    const g=el("div","",$("m"));g.className="libs";
+    D.libros.slice(a,z).forEach((x,k)=>{
+      const i=a+k,n=es.filter(e=>e.libro===x.nombre).length;
+      const b=el("button","",g);b.className="lib"+(n?"":" cero");b.title=x.nombre;
+      b.style.setProperty("--k",TONO[i]+"%");
+      el("b",ABR[i],b);el("small",n?(n===1?"1 video":n+" videos"):"—",b);
+      b.onclick=()=>capitulos(x);
     });
   });
 }
