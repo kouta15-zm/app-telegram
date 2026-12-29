@@ -48,8 +48,21 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.barra button{background:#000a;color:#fff;border-color:#fff3;padding:7px 14px}
 .capa>a{position:absolute;bottom:40px;color:#8fb4ff}
 @media(orientation:portrait){.girado video{position:absolute;width:100vh;height:100vw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
+
+.login{position:fixed;inset:0;z-index:20;background:var(--f);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.login form,.login .caja{width:100%;max-width:380px;background:var(--s);border:1px solid var(--l);border-radius:20px;padding:26px 22px}
+.login h1{margin:0 0 4px;text-align:center}.login p{color:var(--m);text-align:center;margin:0 0 18px;font-size:.92rem}
+.login input{margin:0 0 10px}.login label{display:flex;gap:8px;align-items:center;color:var(--m);font-size:.9rem;margin:4px 0 14px}
+.login label input{width:auto;margin:0}
+.login .prin{width:100%;background:var(--v);border-color:var(--v);color:#fff;font-weight:600;padding:13px}
+.login .link{width:100%;background:none;border:0;color:var(--a);margin-top:10px;padding:8px}
+.login .err{color:var(--r);text-align:center;min-height:1.2em;font-size:.88rem;margin:6px 0 0}
+#salir{border-radius:99px;padding:7px 14px;font-size:.9rem}
+.sol{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin-top:8px}
+.sol small{display:block;color:var(--m)}.sol div:last-child{display:flex;gap:6px}.sol button{padding:8px 12px}
 </style></head><body>
-<header><button id="b" hidden>‹ Volver</button><button id="tema"></button></header>
+<div id="acceso" class="login"><div class="caja"><h1>Videos</h1><p>Cargando…</p></div></div>
+<header><button id="b" hidden>‹ Volver</button><button id="tema"></button><button id="salir" hidden>Salir</button></header>
 <h1 id="h">Cargando…</h1>
 <div id="m"></div><div id="l"></div>
 <script>
@@ -69,11 +82,11 @@ function el(tag,texto,padre){const e=document.createElement(tag);if(texto!=null)
 
 /* ---------- Favoritos y Ver después (se guardan en el teléfono) ---------- */
 const id=v=>(v.enlace||v.titulo).split("/").pop().replace(/_r\d+p\.mp4$/i,"");
-function lista_(n){try{return new Set(JSON.parse(localStorage.getItem(n)||"[]"));}catch{return new Set();}}
-const FAV=lista_("favoritos"),TARDE=lista_("verDespues");
+// Se llenan con los datos del usuario al iniciar sesión (Firebase)
+const FAV=new Set(),TARDE=new Set();
 function alternar(set,nombre,v){
   const k=id(v);set.has(k)?set.delete(k):set.add(k);
-  try{localStorage.setItem(nombre,JSON.stringify([...set]));}catch{}
+  window.guardarListas?.();
   return set.has(k);
 }
 
@@ -154,6 +167,7 @@ function inicio(){
   opcion(g,"🗂️","Categorías y temas","Filtrá por categoría",explorar);
   opcion(g,"❤️","Favoritos",total(FAV.size),()=>guardados("Favoritos",FAV,"Tocá el corazón de un video para guardarlo acá."));
   opcion(g,"🕒","Ver después",total(TARDE.size),()=>guardados("Ver después",TARDE,"Tocá el reloj de un video para verlo más tarde."));
+  if(window.esAdmin)opcion(g,"👥","Solicitudes de acceso","Aprobar usuarios nuevos",()=>window.panelAdmin(inicio));
   i.oninput=()=>{
     const q=limpio(i.value.trim());g.hidden=!!q;
     if(!q){$("l").innerHTML="";return;}
@@ -257,6 +271,11 @@ async function reproducir(v,seg=0){
   }
 }
 
-fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;indexar();inicio();})
-.catch(()=>pantalla("No se pudo leer videos.json. Revisá comas y comillas."));
-</script></body></html>
+window.arrancar=()=>{
+  if(D){inicio();return;}
+  fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;indexar();inicio();})
+  .catch(()=>pantalla("No se pudo leer videos.json. Revisá comas y comillas."));
+};
+</script>
+<script type="module" src="acceso.js"></script>
+</body></html>
