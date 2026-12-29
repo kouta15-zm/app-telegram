@@ -37,7 +37,7 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .acc button{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:1rem;display:grid;place-items:center}
 .libs{display:grid;gap:4px;grid-template-columns:repeat(5,1fr)}
 @media(min-width:600px){.libs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}}
-.lib{aspect-ratio:1;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;padding:9px 9px 8px;border:0;border-radius:6px;color:#fff;background:var(--v);background:color-mix(in srgb,var(--v) var(--k),var(--s))}
+.lib{aspect-ratio:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;text-align:left;padding:9px 9px 8px;border:0;border-radius:6px;color:#fff;background:var(--v);background:color-mix(in srgb,var(--v) var(--k),var(--s))}
 .lib b{font:600 1.12rem/1.1 system-ui,-apple-system,Roboto,sans-serif;letter-spacing:.01em}
 .lib small{font:500 .7rem system-ui,sans-serif;opacity:.8}
 .lib.cero{opacity:.38}
@@ -65,6 +65,12 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .login .prin{width:100%;background:var(--v);border-color:var(--v);color:#fff;font-weight:600;padding:13px}
 .login .link{width:100%;background:none;border:0;color:var(--a);margin-top:10px;padding:8px}
 .login .err{color:var(--r);text-align:center;min-height:1.2em;font-size:.88rem;margin:6px 0 0}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:8;display:flex;background:var(--s2);border-top:1px solid var(--l);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;border-radius:10px;padding:4px 2px;color:var(--m);font-size:.68rem}
+#nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#nav button.on{color:var(--a);font-weight:600}
+#nav button.on svg{stroke-width:2}
+body{padding-bottom:90px}
 #salir{border-radius:99px;padding:7px 14px;font-size:.9rem}
 .sol{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--s);border:1px solid var(--l);border-radius:14px;padding:12px 14px;margin-top:8px}
 .sol small{display:block;color:var(--m)}.sol div:last-child{display:flex;gap:6px}.sol button{padding:8px 12px}
@@ -73,6 +79,7 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 <header><button id="b" hidden>‹ Volver</button><button id="tema"></button><button id="salir" hidden>Salir</button></header>
 <h1 id="h">Cargando…</h1>
 <div id="m"></div><div id="l"></div>
+<nav id="nav" hidden></nav>
 <script>
 let D,E=[];
 const $=id=>document.getElementById(id);
@@ -129,8 +136,8 @@ function boton(g,texto,activo,accion){const b=el("button",texto,g);if(activo)b.c
 function opcion(g,icono,titulo,sub,accion){
   const b=el("button",null,g);el("b",icono,b);const d=el("span",titulo,b);el("small",sub,d);b.onclick=accion;
 }
-function filtros(redibujar){
-  const g=el("div","",$("m"));g.className="chips";
+function filtros(redibujar,padre=$("m")){
+  const g=el("div","",padre);g.className="chips";
   boton(g,`Todos (${D.videos.length})`,!sel.size,()=>{sel.clear();redibujar();});
   unicos(D.videos.flatMap(tags)).forEach(t=>{
     const n=visibles().filter(v=>tags(v).includes(t)).length;
@@ -167,45 +174,56 @@ function lista(es,bajar=true,donde=$("l"),vacio){
   const caja=el("div","",donde);caja.className="lista";es.forEach(e=>tarjeta(e,caja));
   if(bajar)donde.scrollIntoView({behavior:"smooth"});
 }
-function inicio(){
-  sel.clear();pantalla("Videos",null);
-  el("p",total(D.videos.length)+" · "+E.filter(e=>!e.principal).length+" citas con minuto",$("m")).className="total";
-  const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro, cita o tema";
-  const g=grupo("menu");
-  opcion(g,"📖","La Biblia libro a libro","Textos principales y citas",libros);
-  opcion(g,"🗂️","Categorías y temas","Filtrá por categoría",explorar);
-  opcion(g,"❤️","Favoritos",total(FAV.size),()=>guardados("Favoritos",FAV,"Tocá el corazón de un video para guardarlo acá."));
-  opcion(g,"🕒","Ver después",total(TARDE.size),()=>guardados("Ver después",TARDE,"Tocá el reloj de un video para verlo más tarde."));
-  if(window.esAdmin)opcion(g,"👥","Solicitudes de acceso","Aprobar usuarios nuevos",()=>window.panelAdmin(inicio));
-  i.oninput=()=>{
-    const q=limpio(i.value.trim());g.hidden=!!q;
-    if(!q){$("l").innerHTML="";return;}
-    const r=E.filter(e=>(e.principal?limpio([e.v.titulo,e.v.orador,e.v.libro,cita(e.libro,e.capitulo,e.versiculos),...tags(e.v)].join(" ")):limpio(cita(e.libro,e.capitulo,e.versiculos))).includes(q));
-    lista(r,false);
-  };
+const ICO={
+ biblia:'<path d="M3 5.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8v13c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 6.3v13.5"/>',
+ cat:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/>',
+ tarde:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ fav:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
+ acc:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>'};
+let tab="biblia";
+function nav(t){
+  tab=t;const n=$("nav");n.hidden=false;n.innerHTML="";
+  const items=[["biblia","Biblia",()=>libros()],["cat","Categorías",()=>explorar()],
+    ["tarde","Ver después",()=>guardados("Ver después",TARDE,"Tocá el reloj de un video para verlo más tarde.")],
+    ["fav","Me gusta",()=>guardados("Me gusta",FAV,"Tocá el corazón de un video para guardarlo acá.")]];
+  if(window.esAdmin)items.push(["acc","Accesos",()=>{nav("acc");window.panelAdmin(null);}]);
+  items.forEach(([k,txt,f])=>{
+    const b=el("button","",n);b.className=k===t?"on":"";
+    b.innerHTML=`<svg viewBox="0 0 24 24">${ICO[k]}</svg>`;el("span",txt,b);
+    b.onclick=()=>{sel.clear();f();};
+  });
 }
+function inicio(){sel.clear();libros();}
 function guardados(titulo,set,vacio){
-  pantalla(titulo,inicio);
+  nav(set===FAV?"fav":"tarde");pantalla(titulo,null);
   lista(D.videos.filter(v=>set.has(id(v))).map(aEntrada),false,$("l"),vacio);
 }
 function explorar(){
-  const y=scrollY;pantalla("Categorías y temas",inicio);
+  const y=scrollY;nav("cat");pantalla("Categorías y temas",null);
   filtros(explorar);lista(visibles().map(aEntrada),false);scrollTo(0,y);
 }
 const ABR=["Gé", "Éx", "Le", "Nú", "Dt", "Jos", "Jue", "Rut", "1Sa", "2Sa", "1Re", "2Re", "1Cr", "2Cr", "Esd", "Ne", "Est", "Job", "Sl", "Pr", "Ec", "Can", "Is", "Jer", "Lam", "Eze", "Da", "Os", "Joe", "Am", "Abd", "Jon", "Miq", "Na", "Hab", "Sof", "Ag", "Zac", "Mal", "Mt", "Mr", "Lu", "Juan", "Hch", "Ro", "1Co", "2Co", "Gál", "Ef", "Flp", "Col", "1Te", "2Te", "1Ti", "2Ti", "Tit", "Flm", "Heb", "Snt", "1Pe", "2Pe", "1Jn", "2Jn", "3Jn", "Jud", "Rev"];
 const TONO=[55, 55, 55, 55, 55, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 68, 68, 68, 68, 68, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 80, 80, 80, 80, 62, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 52, 52, 52, 52, 52, 52, 52, 40];
 function libros(){
-  pantalla("La Biblia libro a libro",inicio);
-  filtros(libros);
+  nav("biblia");pantalla("La Biblia libro a libro",null);
+  const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro, cita o tema";
+  const cont=el("div","",$("m"));
+  i.oninput=()=>{
+    const q=limpio(i.value.trim());cont.hidden=!!q;
+    if(!q){$("l").innerHTML="";return;}
+    const r=E.filter(e=>(e.principal?limpio([e.v.titulo,e.v.orador,e.v.libro,cita(e.libro,e.capitulo,e.versiculos),...tags(e.v)].join(" ")):limpio(cita(e.libro,e.capitulo,e.versiculos))).includes(q));
+    lista(r,false);
+  };
+  filtros(libros,cont);
   const es=E.filter(e=>pasa(e.v));
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
-    el("h2",nombre,$("m"));
-    const g=el("div","",$("m"));g.className="libs";
+    el("h2",nombre,cont);
+    const g=el("div","",cont);g.className="libs";
     D.libros.slice(a,z).forEach((x,k)=>{
       const i=a+k,n=es.filter(e=>e.libro===x.nombre).length;
       const b=el("button","",g);b.className="lib"+(n?"":" cero");b.title=x.nombre;
       b.style.setProperty("--k",TONO[i]+"%");
-      el("b",ABR[i],b);el("small",n?(n===1?"1 video":n+" videos"):"—",b);
+      el("b",ABR[i],b);
       b.onclick=()=>capitulos(x);
     });
   });
