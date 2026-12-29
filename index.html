@@ -44,6 +44,7 @@ input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
 .vacio{color:var(--m);text-align:center;padding:40px 10px;border:1px dashed var(--l);border-radius:16px}
 .capa{position:fixed;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
 .capa video{width:100%;height:100%;object-fit:contain}
+.capa video::cue{background:#000b;color:#fff;font-size:1.1rem}
 .barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.barra button{background:#000a;color:#fff;border-color:#fff3;padding:7px 14px}
 .capa>a{position:absolute;bottom:40px;color:#8fb4ff}
 @media(orientation:portrait){.girado video{position:absolute;width:100vh;height:100vw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
@@ -225,16 +226,28 @@ const ojo=new IntersectionObserver(es=>es.forEach(async e=>{
 /* ---------- Reproductor (arranca en el minuto de la cita) ---------- */
 async function reproducir(v,seg=0){
   const capa=el("div","",document.body);capa.className="capa";
-  const video=el("video","",capa);video.controls=true;video.autoplay=true;video.playsInline=true;
+  const video=el("video","",capa);video.controls=true;video.autoplay=true;video.playsInline=true;video.crossOrigin="anonymous";
   const barra=el("div","",capa);barra.className="barra";
-  boton(barra,"⤢ Girar",false,()=>capa.classList.toggle("girado"));
+  let cc=null,vel=[1,1.25,1.5,1.75,2,0.75],iv=0;
+  const bcc=boton(barra,"CC",false,()=>{
+    if(!cc)return;const on=cc.mode!=="showing";cc.mode=on?"showing":"hidden";
+    bcc.className=on?"si":"";try{localStorage.setItem("subs",on?"1":"");}catch{}
+  });bcc.hidden=true;
+  const bv=boton(barra,"1x",false,()=>{iv=(iv+1)%vel.length;video.playbackRate=vel[iv];bv.textContent=vel[iv]+"x";});
+  boton(barra,"⤢",false,()=>capa.classList.toggle("girado"));
   boton(barra,"✕",false,()=>{video.pause();capa.remove();try{tg?.exitFullscreen?.();}catch{}});
   try{tg?.requestFullscreen?.();}catch{}
   try{
-    let url=v.enlace;
-    if(!/\.mp4($|[?#])/i.test(url)){
-      const f=(await datos(claveDe(v))).files;
-      url=(f.find(x=>x.label==="720p")||f[f.length-1]).progressiveDownloadURL;
+    let url=v.enlace,sub=v.subtitulos;
+    if(!/\.mp4($|[?#])/i.test(url)||!sub){
+      const m=await datos(v.clave||claveDe(v)).catch(()=>null);
+      if(m&&!/\.mp4($|[?#])/i.test(url))url=(m.files.find(x=>x.label==="720p")||m.files[m.files.length-1]).progressiveDownloadURL;
+      sub??=m?.files.find(x=>x.subtitles)?.subtitles.url;
+    }
+    if(sub){
+      const t=el("track","",video);t.kind="subtitles";t.srclang="es";t.label="Español";t.src=sub;
+      cc=t.track;let quiere=false;try{quiere=localStorage.getItem("subs")==="1";}catch{}
+      cc.mode=quiere?"showing":"hidden";bcc.className=quiere?"si":"";bcc.hidden=false;
     }
     video.src=seg?`${url}#t=${seg}`:url;
     if(seg)video.addEventListener("loadedmetadata",()=>{if(video.currentTime<seg-1)video.currentTime=seg;},{once:true});
