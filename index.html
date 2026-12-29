@@ -3,74 +3,110 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Videos por libro y categoría</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://cms-imgp.jw-cdn.org">
 <style>
-:root{--f:#0f1420;--s:#1a2233;--l:#2a344a;--t:#edf1f8;--m:#98a3b8;--v:#4f7fe0;--a:#8fb4ff;color-scheme:dark}
-:root.claro{--f:#f4f6fa;--s:#fff;--l:#dde2ec;--t:#172033;--m:#5d687d;--v:#2f62c8;--a:#1f55c0;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:1100px;padding:14px 16px 32px;background:var(--f);color:var(--t);font:16px/1.4 system-ui,sans-serif}
-header{display:flex;justify-content:space-between;min-height:40px}
-h1{font:700 1.55rem Georgia,serif;margin:14px 0}
-h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--m);margin:22px 0 8px}
+:root{--f:#0d1220;--s:#182033;--s2:#111827;--l:#27324a;--t:#eef2f9;--m:#93a0b8;--v:#5b7cfa;--a:#9db8ff;--r:#ff6b6b;--o:#f5b942;color-scheme:dark}
+:root.claro{--f:#f3f5fa;--s:#fff;--s2:#eef1f7;--l:#dde2ec;--t:#162033;--m:#5d687d;--v:#3d5fe0;--a:#2a50c8;--r:#e5484d;--o:#c98a0b;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:1100px;padding:12px 14px 40px;background:var(--f);color:var(--t);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+header{display:flex;gap:8px;align-items:center;min-height:40px}
+header button{padding:7px 14px;border-radius:99px;font-size:.9rem}#tema{margin-left:auto}
+h1{font:700 1.6rem Georgia,serif;margin:12px 0 4px}
+h2{font-size:.74rem;text-transform:uppercase;letter-spacing:.1em;color:var(--m);margin:24px 0 10px}
 button,input{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:12px}
-button{padding:11px 6px;cursor:pointer}button:active{transform:scale(.97)}
-header button{padding:6px 14px;margin-left:auto;border-radius:99px}header #b{margin:0}[hidden]{display:none}
-input{width:100%;padding:13px;margin-bottom:12px}
-.g{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));font-size:.9rem}
-.cap{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
-.menu{grid-template-columns:1fr;font-size:1rem}.menu button{text-align:left;padding:20px 18px;font:600 1.1rem Georgia,serif;border-left:5px solid var(--v)}
-.si{background:var(--v);border-color:var(--v);color:#fff}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.chips button{padding:5px 14px;border-radius:99px;font-size:.85rem}
-.lista a,.lista span{display:block;padding:11px 14px;margin-top:6px;background:var(--s);border:1px solid var(--l);border-radius:12px;text-decoration:none;color:var(--a);font-weight:600}
-.lista small{font-weight:400;color:var(--m)}
+button{padding:10px 6px;cursor:pointer;transition:transform .1s}button:active{transform:scale(.96)}
+[hidden]{display:none!important}
+input{width:100%;padding:13px 16px;margin:6px 0 14px;border-radius:14px}
+.total{margin:0 0 12px;color:var(--m);font-size:.9rem}
+.g{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));font-size:.9rem}
+.cap{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}
+.menu{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.menu button{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:16px;font:600 1.08rem Georgia,serif}
+.menu button b{font-size:1.5rem;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--s2)}
+.menu button small{display:block;font:400 .82rem system-ui,sans-serif;color:var(--m);margin-top:2px}
+.si{background:var(--v)!important;border-color:var(--v)!important;color:#fff!important}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}
+.chips button{flex:none;padding:6px 14px;border-radius:99px;font-size:.84rem}
+.lista{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.card{position:relative;display:flex;flex-direction:column;background:var(--s);border:1px solid var(--l);border-radius:16px;overflow:hidden;color:var(--t);text-decoration:none;cursor:pointer}
+.mini{position:relative;aspect-ratio:16/9;display:grid;place-items:center;color:#fff;font:700 1.05rem Georgia,serif;text-align:center;padding:6px;overflow:hidden}
+.mini img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.mini img.ok{opacity:1}
+.tiempo{position:absolute;left:8px;bottom:8px;background:#000c;color:#fff;font:600 .75rem system-ui;padding:3px 8px;border-radius:99px}
+.acc{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:1}
+.acc button{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#0009;color:#fff;font-size:1rem;display:grid;place-items:center}
+.acc .fav.on{background:#ff6b6b33;color:var(--r)}
+.acc .tarde.on{background:#f5b94233;color:var(--o)}
+.txt{padding:9px 11px 12px;display:flex;flex-direction:column;gap:4px}
+.txt div{font-weight:600;font-size:.92rem;line-height:1.3}
+.txt small{color:var(--m);font-size:.8rem}
+.txt .ref{color:var(--a);font-weight:600}
+.vacio{color:var(--m);text-align:center;padding:40px 10px;border:1px dashed var(--l);border-radius:16px}
 .capa{position:fixed;inset:0;background:#000;z-index:9;display:flex;align-items:center;justify-content:center}
 .capa video{width:100%;height:100%;object-fit:contain}
-.barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.barra button{background:#000a;color:#fff;padding:7px 14px}
+.barra{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.barra button{background:#000a;color:#fff;border-color:#fff3;padding:7px 14px}
 .capa>a{position:absolute;bottom:40px;color:#8fb4ff}
-@media(orientation:portrait){
-.girado video{position:absolute;width:100vh;height:100vw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
-.total{margin:-8px 0 14px;color:var(--m)}
-.lista a,.lista span{display:flex;gap:12px;align-items:center;padding:8px}
-.mini{position:relative;flex:0 0 92px;height:52px;border-radius:8px;overflow:hidden;background:var(--l);color:var(--m);display:flex;align-items:center;justify-content:center;font-style:normal}
-.mini img,.mini video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.lista{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-items:stretch}
-#l.lista{display:block}
-.lista a,.lista span{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:8px;font-size:.9rem}
-.lista .mini{flex:none;width:100%;height:auto;aspect-ratio:16/9}
-.menu button{width:100%}
-.lista .mini{color:#fff;font:700 1.15rem Georgia,serif;text-align:center;padding:6px}
+@media(orientation:portrait){.girado video{position:absolute;width:100vh;height:100vw;top:50%;left:50%;transform:translate(-50%,-50%) rotate(90deg)}}
 </style></head><body>
 <header><button id="b" hidden>‹ Volver</button><button id="tema"></button></header>
 <h1 id="h">Cargando…</h1>
 <div id="m"></div><div id="l"></div>
 <script>
-let D;
+let D,E=[];
 const $=id=>document.getElementById(id);
-const tg=window.Telegram?.WebApp;
-tg?.expand();
+const tg=window.Telegram?.WebApp;tg?.expand();
 function pintar(claro){
   document.documentElement.classList.toggle("claro",claro);
   $("tema").textContent=claro?"🌙 Oscuro":"☀️ Claro";
-  try{tg?.setHeaderColor(claro?"#f4f6fa":"#0f1420");tg?.setBackgroundColor(claro?"#f4f6fa":"#0f1420");}catch{}
+  try{tg?.setHeaderColor(claro?"#f3f5fa":"#0d1220");tg?.setBackgroundColor(claro?"#f3f5fa":"#0d1220");}catch{}
   try{localStorage.setItem("claro",claro?"1":"");}catch{}
 }
 let guardado=false;try{guardado=localStorage.getItem("claro")==="1";}catch{}
 pintar(guardado);
 $("tema").onclick=()=>pintar(!document.documentElement.classList.contains("claro"));
-function el(tag,texto,padre){const e=document.createElement(tag);e.textContent=texto;padre.append(e);return e;}
+function el(tag,texto,padre){const e=document.createElement(tag);if(texto!=null)e.textContent=texto;padre?.append(e);return e;}
+
+/* ---------- Favoritos y Ver después (se guardan en el teléfono) ---------- */
+const id=v=>(v.enlace||v.titulo).split("/").pop().replace(/_r\d+p\.mp4$/i,"");
+function lista_(n){try{return new Set(JSON.parse(localStorage.getItem(n)||"[]"));}catch{return new Set();}}
+const FAV=lista_("favoritos"),TARDE=lista_("verDespues");
+function alternar(set,nombre,v){
+  const k=id(v);set.has(k)?set.delete(k):set.add(k);
+  try{localStorage.setItem(nombre,JSON.stringify([...set]));}catch{}
+  return set.has(k);
+}
+
+/* ---------- Datos ---------- */
 const cats=v=>v.categorias?.length?v.categorias:["Adoración matutina"];
 const tags=v=>[...new Set([...cats(v),...(v.temas||[])])];
 const sel=new Set();
-const unicos=l=>[...new Set(l)].sort();
-const visibles=()=>D.videos.filter(v=>[...sel].every(t=>tags(v).includes(t)));
+const unicos=l=>[...new Set(l)].sort((a,b)=>a.localeCompare(b,"es"));
+const pasa=v=>[...sel].every(t=>tags(v).includes(t));
+const visibles=()=>D.videos.filter(pasa);
 const total=n=>n===1?"1 video":`${n} videos`;
 const limpio=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-const cita=v=>!v.libro||!Number(v.capitulo)?"":`${v.libro} ${v.capitulo}${v.versiculos?":"+v.versiculos:""}`;
+const cita=(l,c,vs)=>!l||!Number(c)?"":`${l} ${c}${vs?":"+vs:""}`;
+const reloj=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function primerV(vs){const m=String(vs||"").match(/\d+/);return m?+m[0]:0;}
+function indexar(){
+  // Cada video aporta su texto principal (seg 0) y cada referencia con su minuto
+  E=[];
+  D.videos.forEach(v=>{
+    E.push({v,libro:v.libro,capitulo:Number(v.capitulo),versiculos:v.versiculos,seg:0,principal:true});
+    (v.referencias||[]).forEach(r=>E.push({v,libro:r.libro,capitulo:Number(r.capitulo),versiculos:r.versiculos,seg:r.inicio||0,principal:false}));
+  });
+}
+
+/* ---------- Pantallas ---------- */
 function pantalla(titulo,volver){
   $("h").textContent=titulo;$("m").innerHTML="";$("l").innerHTML="";
   $("b").hidden=!volver;$("b").onclick=volver;scrollTo(0,0);
 }
 function grupo(clase="",padre=$("m")){const g=el("div","",padre);g.className="g "+clase;return g;}
 function boton(g,texto,activo,accion){const b=el("button",texto,g);if(activo)b.className="si";b.onclick=accion;return b;}
+function opcion(g,icono,titulo,sub,accion){
+  const b=el("button",null,g);el("b",icono,b);const d=el("span",titulo,b);el("small",sub,d);b.onclick=accion;
+}
 function filtros(redibujar){
   const g=el("div","",$("m"));g.className="chips";
   boton(g,`Todos (${D.videos.length})`,!sel.size,()=>{sel.clear();redibujar();});
@@ -80,123 +116,134 @@ function filtros(redibujar){
     boton(g,`${t} (${n})`,sel.has(t),()=>{sel.has(t)?sel.delete(t):sel.add(t);redibujar();});
   });
 }
-function filas(vs,donde){
-  vs.forEach(v=>{
-    const a=el(v.enlace?"a":"span","",donde);
-    const mini=el("i",v.libro?v.libro+(Number(v.capitulo)?" "+v.capitulo:""):cats(v)[0],a);mini.className="mini";
-    const n=D.libros.findIndex(x=>x.nombre===v.libro);
-    mini.style.background=`hsl(${n<0?220:(n*37)%360} 42% 34%)`;
-    if(v.enlace||v.miniatura){mini.video=v;ojo.observe(mini);}
-    el("div",v.titulo||"Ver video",a);
-    el("small",[cita(v),v.orador,v.enlace?"":"pendiente"].filter(Boolean).join(" · "),a);
-    if(v.enlace){a.href="#";a.onclick=e=>{e.preventDefault();reproducir(v);};}
-  });
+const aEntrada=v=>({v,libro:v.libro,capitulo:Number(v.capitulo),versiculos:v.versiculos,seg:0,principal:true});
+function tarjeta(e,donde){
+  const v=e.v;
+  const a=el("div","",donde);a.className="card";
+  const mini=el("div",v.libro?v.libro+(Number(v.capitulo)?" "+v.capitulo:""):cats(v)[0],a);mini.className="mini";
+  const n=D.libros.findIndex(x=>x.nombre===v.libro);
+  mini.style.background=`hsl(${n<0?220:(n*37)%360} 40% 32%)`;
+  if(v.miniatura){const img=el("img","",mini);img.alt="";img.loading="lazy";img.decoding="async";img.onload=()=>img.classList.add("ok");img.onerror=()=>img.remove();img.src=v.miniatura;}
+  else if(v.enlace){mini.video=v;ojo.observe(mini);}
+  if(e.seg)el("span","▶ "+reloj(e.seg),mini).className="tiempo";
+  const acc=el("div","",a);acc.className="acc";
+  const f=el("button",FAV.has(id(v))?"❤️":"♡",acc);f.className="fav"+(FAV.has(id(v))?" on":"");f.title="Favorito";
+  f.onclick=ev=>{ev.stopPropagation();const on=alternar(FAV,"favoritos",v);f.textContent=on?"❤️":"♡";f.classList.toggle("on",on);};
+  const t=el("button","🕒",acc);t.className="tarde"+(TARDE.has(id(v))?" on":"");t.title="Ver después";
+  t.onclick=ev=>{ev.stopPropagation();const on=alternar(TARDE,"verDespues",v);t.classList.toggle("on",on);};
+  const tx=el("div","",a);tx.className="txt";
+  if(!e.principal)el("small","Cita: "+cita(e.libro,e.capitulo,e.versiculos),tx).className="ref";
+  el("div",v.titulo||"Ver video",tx);
+  el("small",[e.principal?cita(v.libro,v.capitulo,v.versiculos):"",v.orador,v.enlace?"":"pendiente"].filter(Boolean).join(" · "),tx);
+  if(v.enlace)a.onclick=()=>reproducir(v,e.seg);
 }
-function lista(vs,bajar=true){
-  $("l").innerHTML="";
-  el("p",total(vs.length),$("l")).className="total";
-  const caja=el("div","",$("l"));caja.className="lista";filas(vs,caja);
-  if(bajar)$("l").scrollIntoView();
+function lista(es,bajar=true,donde=$("l"),vacio){
+  donde.innerHTML="";
+  if(!es.length&&vacio){el("p",vacio,donde).className="vacio";return;}
+  el("p",total(es.length),donde).className="total";
+  const caja=el("div","",donde);caja.className="lista";es.forEach(e=>tarjeta(e,caja));
+  if(bajar)donde.scrollIntoView({behavior:"smooth"});
 }
 function inicio(){
   sel.clear();pantalla("Videos",null);
-  el("p",total(D.videos.length)+" en total",$("m")).className="total";
-  const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro o tema";
+  el("p",total(D.videos.length)+" · "+E.filter(e=>!e.principal).length+" citas con minuto",$("m")).className="total";
+  const i=el("input","",$("m"));i.type="search";i.placeholder="🔍 Título, orador, libro, cita o tema";
   const g=grupo("menu");
-  boton(g,"📖 La Biblia libro a libro",false,libros);
-  boton(g,"🗂️ Categorías y temas",false,explorar);
+  opcion(g,"📖","La Biblia libro a libro","Textos principales y citas",libros);
+  opcion(g,"🗂️","Categorías y temas","Filtrá por categoría",explorar);
+  opcion(g,"❤️","Favoritos",total(FAV.size),()=>guardados("Favoritos",FAV,"Tocá el corazón de un video para guardarlo acá."));
+  opcion(g,"🕒","Ver después",total(TARDE.size),()=>guardados("Ver después",TARDE,"Tocá el reloj de un video para verlo más tarde."));
   i.oninput=()=>{
     const q=limpio(i.value.trim());g.hidden=!!q;
     if(!q){$("l").innerHTML="";return;}
-    lista(D.videos.filter(v=>limpio([v.titulo,v.orador,v.libro,cita(v),...tags(v)].join(" ")).includes(q)),false);
+    const r=E.filter(e=>(e.principal?limpio([e.v.titulo,e.v.orador,e.v.libro,cita(e.libro,e.capitulo,e.versiculos),...tags(e.v)].join(" ")):limpio(cita(e.libro,e.capitulo,e.versiculos))).includes(q));
+    lista(r,false);
   };
+}
+function guardados(titulo,set,vacio){
+  pantalla(titulo,inicio);
+  lista(D.videos.filter(v=>set.has(id(v))).map(aEntrada),false,$("l"),vacio);
 }
 function explorar(){
   const y=scrollY;pantalla("Categorías y temas",inicio);
-  filtros(explorar);lista(visibles(),false);scrollTo(0,y);
+  filtros(explorar);lista(visibles().map(aEntrada),false);scrollTo(0,y);
 }
 function libros(){
   pantalla("La Biblia libro a libro",inicio);
   filtros(libros);
-  const vs=visibles();
-  boton(grupo("menu"),`Ver ${total(vs.length)}`,false,()=>lista(vs));
+  const es=E.filter(e=>pasa(e.v));
   [["Escrituras Hebreo-Arameas",0,39],["Escrituras Griegas Cristianas",39,66]].forEach(([nombre,a,z])=>{
     el("h2",nombre,$("m"));
     const g=grupo();
     D.libros.slice(a,z).forEach(x=>{
-      const n=vs.filter(v=>v.libro===x.nombre).length;
+      const n=es.filter(e=>e.libro===x.nombre).length;
       boton(g,n?`${x.nombre} (${n})`:x.nombre,n,()=>capitulos(x));
     });
   });
 }
+const orden=(a,b)=>a.capitulo-b.capitulo||primerV(a.versiculos)-primerV(b.versiculos)||b.principal-a.principal;
 function capitulos(x){
   pantalla(x.nombre,libros);
-  const del=visibles().filter(v=>v.libro===x.nombre);
+  const del=E.filter(e=>e.libro===x.nombre&&pasa(e.v));
   el("p",total(del.length)+(sel.size?" · "+[...sel].join(" + "):""),$("m")).className="total";
-  const intro=D.videos.filter(v=>v.libro===x.nombre&&!Number(v.capitulo));
-  if(intro.length){
-    el("h2","Video sugerido",$("m"));
-    const caja=el("div","",$("m"));caja.className="lista";filas(intro,caja);
-  }
+  const intro=del.filter(e=>!e.capitulo);
+  if(intro.length){el("h2","Video sugerido",$("m"));const c=el("div","",$("m"));c.className="lista";intro.forEach(e=>tarjeta(e,c));}
   el("h2","Capítulos",$("m"));
   const g=grupo("cap");
   for(let n=1;n<=x.capitulos;n++){
-    const vs=del.filter(v=>Number(v.capitulo)===n);
-    boton(g,n,vs.length,()=>lista(vs));
+    const es=del.filter(e=>e.capitulo===n).sort(orden);
+    boton(g,n,es.length,()=>{
+      $("l").innerHTML="";
+      const p=es.filter(e=>e.principal),c=es.filter(e=>!e.principal);
+      if(p.length){el("h2",`${x.nombre} ${n} · Texto principal`,$("l"));lista(p,false,el("div","",$("l")));}
+      if(c.length){el("h2",`${x.nombre} ${n} · Citado en otros videos`,$("l"));lista(c,false,el("div","",$("l")));}
+      $("l").scrollIntoView({behavior:"smooth"});
+    });
   }
 }
+
+/* ---------- Miniaturas de respaldo (solo si el video no trae "miniatura") ---------- */
 const pedidos={};
-function datos(url){
-  const clave=url.match(/(pub|docid)-[\w-]+_VIDEO/)[0];
-  return pedidos[clave]??=fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`)
-    .then(r=>r.json()).then(j=>j.media[0]);
+function datos(clave){
+  return pedidos[clave]??=fetch(`https://b.jw-cdn.org/apis/mediator/v1/media-items/S/${clave}?clientType=www`).then(r=>r.json()).then(j=>j.media[0]);
 }
 function claveDe(v){
-  const c=v.clave||v.enlace?.match(/(pub|docid)-[\w-]+_VIDEO/)?.[0];
-  if(c)return c;
-  const m=v.enlace?.match(/\/([a-z0-9]+)(?:_[a-z-]+)?_S_(?:(\d{6})_)?(\d+)_r\d+p\.mp4/i);
+  const c=v.clave||v.enlace?.match(/(pub|docid)-[\w-]+_VIDEO/)?.[0];if(c)return c;
+  const m=v.enlace?.match(/\/([a-z0-9-]+?)(?:_[a-z-]+)?_S_(?:(\d{6})_)?(\d+)_r\d+p\.mp4/i);
   return m&&`pub-${m[1]}${m[2]?"_"+m[2]:""}_${Number(m[3])}_VIDEO`;
 }
-const ojo=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){ojo.unobserve(e.target);miniatura(e.target,e.target.video);}
-}),{rootMargin:"600px"});
-function imagen(caja,src,falla){
-  const img=el("img","",caja);img.alt="";img.decoding="async";
-  img.onerror=()=>{img.remove();falla?.();};img.src=src;
-}
-async function miniatura(caja,v){
-  const plan=()=>{};
-  if(v.miniatura)return imagen(caja,v.miniatura,plan);
-  const clave=claveDe(v);if(!clave)return plan();
+const ojo=new IntersectionObserver(es=>es.forEach(async e=>{
+  if(!e.isIntersecting)return;ojo.unobserve(e.target);
+  const clave=claveDe(e.target.video);if(!clave)return;
   try{
-    let src;try{src=localStorage.getItem("mini:"+clave);}catch{}
-    if(!src){
-      const im=(await datos(clave)).images;
-      const g=im.lsr||im.wss||im.pnr||im.sqr;
-      src=g.md||g.sm||g.lg||g.xs;
-      try{localStorage.setItem("mini:"+clave,src);}catch{}
-    }
-    imagen(caja,src,plan);
-  }catch{plan();}
-}
-async function reproducir(v){
+    let src=localStorage.getItem("mini:"+clave);
+    if(!src){const im=(await datos(clave)).images;const g=im.wss||im.lss||im.lsr||im.sqr;src=g.sm||g.md||g.lg||g.xl;localStorage.setItem("mini:"+clave,src);}
+    const img=el("img","",e.target);img.alt="";img.onload=()=>img.classList.add("ok");img.onerror=()=>img.remove();img.src=src;
+  }catch{}
+}),{rootMargin:"500px"});
+
+/* ---------- Reproductor (arranca en el minuto de la cita) ---------- */
+async function reproducir(v,seg=0){
   const capa=el("div","",document.body);capa.className="capa";
   const video=el("video","",capa);video.controls=true;video.autoplay=true;video.playsInline=true;
   const barra=el("div","",capa);barra.className="barra";
-  boton(barra,"⤢ Pantalla completa",false,()=>capa.classList.toggle("girado"));
+  boton(barra,"⤢ Girar",false,()=>capa.classList.toggle("girado"));
   boton(barra,"✕",false,()=>{video.pause();capa.remove();try{tg?.exitFullscreen?.();}catch{}});
   try{tg?.requestFullscreen?.();}catch{}
   try{
     let url=v.enlace;
-    if(!/\.mp4($|\?)/i.test(url)){
-      const f=(await datos(url)).files;
+    if(!/\.mp4($|[?#])/i.test(url)){
+      const f=(await datos(claveDe(v))).files;
       url=(f.find(x=>x.label==="720p")||f[f.length-1]).progressiveDownloadURL;
     }
-    video.src=url;video.play().catch(()=>{});
+    video.src=seg?`${url}#t=${seg}`:url;
+    if(seg)video.addEventListener("loadedmetadata",()=>{if(video.currentTime<seg-1)video.currentTime=seg;},{once:true});
+    video.play().catch(()=>{});
   }catch{
     const a=el("a","No se pudo cargar. Abrir en la página",capa);a.href=v.enlace;a.target="_blank";
   }
 }
-fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;inicio();})
-.catch(()=>pantalla("No se pudo leer videos.json. Revisa comas y comillas."));
+
+fetch("videos.json",{cache:"no-store"}).then(r=>r.json()).then(d=>{D=d;indexar();inicio();})
+.catch(()=>pantalla("No se pudo leer videos.json. Revisá comas y comillas."));
 </script></body></html>
