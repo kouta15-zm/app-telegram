@@ -2,6 +2,11 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Videos por libro y categoría</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15181d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Videos JW"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png"><link rel="icon" href="iconos/icono-192.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://cms-imgp.jw-cdn.org">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -361,4 +366,9 @@ window.arrancar=()=>{
 };
 </script>
 <script type="module" src="acceso.js"></script>
+<button id="instalar" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:60;padding:10px 18px;border-radius:99px;background:var(--v);border-color:var(--v);color:#fff;font-weight:700;box-shadow:0 4px 16px #0006">📲 Instalar app</button>
+<script>let pedidoInst;addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedidoInst=e;document.getElementById("instalar").hidden=false;});
+document.getElementById("instalar").onclick=async()=>{const b=document.getElementById("instalar");b.hidden=true;if(pedidoInst){pedidoInst.prompt();await pedidoInst.userChoice;pedidoInst=null;}};
+addEventListener("appinstalled",()=>document.getElementById("instalar").hidden=true);</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>
